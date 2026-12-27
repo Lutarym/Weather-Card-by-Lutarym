@@ -27,7 +27,7 @@ In the unpacked folder, where `README.md` is:
 git init
 git branch -M main
 git add .
-git commit -m "v1.2.0"
+git commit -m "v1.3.0"
 git remote add origin https://github.com/Lutarym/Outdoor-Klima-by-Lutarym.git
 git push -u origin main
 ```
@@ -47,11 +47,11 @@ home-assistant  lovelace  lovelace-card  hacs  weather  rain-gauge  wind
 HACS recognises versions through releases. A tag alone is not enough.
 
 ```bash
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.3.0
+git push origin v1.3.0
 ```
 
-Then on GitHub under **Releases**, **Draft a new release**: choose the tag `v1.2.0`, title `v1.2.0`, and copy the description from `CHANGELOG.md`.
+Then on GitHub under **Releases**, **Draft a new release**: choose the tag `v1.3.0`, title `v1.3.0`, and copy the description from `CHANGELOG.md`.
 
 ## 5. Add to HACS
 

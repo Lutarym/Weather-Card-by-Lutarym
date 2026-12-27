@@ -1,10 +1,12 @@
 # Outdoor Klima by Lutarym
 
-Version 1.2.0
+Version 1.3.0
 
 **English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
 ![Screenshot of the card](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-en.png)
+
+![History of the outdoor temperature over one year](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/history-en.png)
 
 Lovelace card for Home Assistant that shows outdoor temperature, humidity, air pressure, rain and wind as an animated scene.
 
@@ -19,7 +21,9 @@ The scene moves with the measured values: rain falls harder, the water rises, tr
 - Air pressure with its tendency over 3 hours: the arrow points up or down from a change of 1 hPa
 - Rain amount in l/m² and precipitation in mm/h (1 mm of rain is 1 litre per square metre)
 - Rain gauge and wind gauge are optional. A weather entity can stand in for missing sensors
-- Tapping a value opens the details of its entity
+- Tapping a value opens its history: 24 hours, 3 days, 7 days, 1 month, 3 months, 6 months or 1 year
+- Day, dusk and night follow the real position of the sun at the location set in Home Assistant. The sun stands lower in winter than in summer
+- The landscape follows the month: bare trees in winter, fresh green in spring, coloured leaves in autumn
 - Visual editor, demo mode, English, German, French and Japanese
 - No third-party libraries and no internet connection needed. The animation pauses out of view and stands still with the system setting “reduce motion”
 
@@ -99,6 +103,9 @@ weather: weather.home
 - **Per hour:** `rain_rate`. Without it, the increase of `rain_total` in the last hour. Without both, the hourly forecast of `weather`, marked with “~”
 - **Today:** `rain_total`. Without it, calculated from `rain_rate` since midnight, marked with “~”. Without both, “–” is shown
 - **Day landscape:** shows the sum of the past 24 hours, not the amount since midnight
+- **Scene:** with `rain_total` only, the rain in the picture follows the last 30 minutes, so it stops sooner than the hourly value
+- **History:** up to 24 hours from the recorder, longer ranges from the long-term statistics. These exist only for sensors with a `state_class`, and only from the day Home Assistant started recording them. Other sensors and the weather entity show what the recorder still holds (10 days by default)
+- **Netatmo:** choose “Precipitation today” for `rain_total` and leave `rain_rate` empty. The sensor “Precipitation” only reports the latest measuring interval and is not a value per hour. “Precipitation last hour” suits `rain_rate`, but is disabled in Home Assistant by default
 
 ## License
 

@@ -1,10 +1,12 @@
 # Outdoor Klima by Lutarym
 
-Version 1.2.0
+Version 1.3.0
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
 
 ![Capture d’écran de la carte](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-fr.png)
+
+![Historique de la température extérieure sur un an](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/history-fr.png)
 
 Carte Lovelace pour Home Assistant qui affiche la température extérieure, l’humidité, la pression, la pluie et le vent sous forme de scène animée.
 
@@ -19,7 +21,9 @@ La scène suit les valeurs mesurées : la pluie s’intensifie, l’eau monte, l
 - Pression atmosphérique avec tendance sur 3 heures : la flèche monte ou descend à partir d’une variation de 1 hPa
 - Quantité de pluie en l/m² et précipitations en mm/h (1 mm de pluie correspond à 1 litre par mètre carré)
 - Pluviomètre et anémomètre facultatifs. Une entité météo peut remplacer les capteurs manquants
-- Toucher une valeur ouvre les détails de son entité
+- Toucher une valeur ouvre son historique : 24 heures, 3 jours, 7 jours, 1 mois, 3 mois, 6 mois ou 1 an
+- Le jour, le crépuscule et la nuit suivent la position réelle du soleil au lieu défini dans Home Assistant. Le soleil est plus bas en hiver qu’en été
+- Le paysage suit le mois : arbres nus en hiver, vert tendre au printemps, feuilles colorées en automne
 - Éditeur visuel, mode démo, anglais, allemand, français et japonais
 - Aucune bibliothèque tierce, aucune connexion internet nécessaire. L’animation se met en pause hors de l’écran et reste fixe avec le réglage système « réduire les animations »
 
@@ -99,6 +103,9 @@ weather: weather.home
 - **Par heure :** `rain_rate`. À défaut, l’augmentation de `rain_total` pendant la dernière heure. Sans les deux, la prévision horaire de `weather`, signalée par « env. »
 - **Aujourd’hui :** `rain_total`. À défaut, calcul à partir de `rain_rate` depuis minuit, signalé par « env. ». Sans les deux, « – » s’affiche
 - **Paysage du jour :** affiche la somme des dernières 24 heures, pas la quantité depuis minuit
+- **Scène :** avec `rain_total` seul, la pluie à l’image suit les 30 dernières minutes et s’arrête donc avant la valeur horaire
+- **Historique :** jusqu’à 24 heures depuis le recorder, au-delà depuis les statistiques à long terme. Elles n’existent que pour les capteurs avec `state_class`, à partir du jour où Home Assistant les enregistre. Les autres capteurs et l’entité météo montrent ce que le recorder conserve encore (10 jours par défaut)
+- **Netatmo :** choisir la quantité du jour (« Precipitation today ») pour `rain_total` et laisser `rain_rate` vide. Le capteur « Precipitation » n’indique que le dernier intervalle de mesure, pas une valeur par heure. Celui de la dernière heure (« Precipitation last hour ») convient à `rain_rate`, mais il est désactivé par défaut dans Home Assistant
 
 ## Licence
 

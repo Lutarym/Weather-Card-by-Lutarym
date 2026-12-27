@@ -1,10 +1,12 @@
 # Outdoor Klima by Lutarym
 
-Version 1.2.0
+Version 1.3.0
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **日本語**
 
 ![カードのスクリーンショット](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-ja.png)
+
+![1年間の外気温の履歴](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/history-ja.png)
 
 外気温、湿度、気圧、雨、風をアニメーションで表示する Home Assistant 用の Lovelace カードです。
 
@@ -19,7 +21,9 @@ Version 1.2.0
 - 気圧と3時間の変化傾向。1 hPa 以上変化すると矢印が上または下を向きます
 - 雨量は L/m²、降水量は mm/h(雨1 mm は1平方メートルあたり1リットル)
 - 雨量計と風速計は任意です。センサーがない場合は天気エンティティで代用できます
-- 値をタップするとエンティティの詳細が開きます
+- 値をタップすると履歴が開きます:24時間、3日、7日、1か月、3か月、6か月、1年
+- 昼、薄明、夜は Home Assistant に設定した場所の実際の太陽の位置に従います。冬の太陽は夏より低くなります
+- 風景は月に合わせて変わります:冬は葉のない木、春は新緑、秋は紅葉
 - ビジュアルエディター、デモモード、英語、ドイツ語、フランス語、日本語
 - 外部ライブラリもインターネット接続も不要です。画面外ではアニメーションが一時停止し、システム設定「視差効果を減らす」では静止します
 
@@ -99,6 +103,9 @@ weather: weather.home
 - **1時間あたり:** `rain_rate`。ない場合は直近1時間の `rain_total` の増加分。どちらもない場合は `weather` の1時間ごとの予報で、「約」を付けて表示します
 - **今日:** `rain_total`。ない場合は午前0時からの `rain_rate` から計算し、「約」を付けて表示します。どちらもない場合は「–」です
 - **一日の風景:** 午前0時からの雨量ではなく、過去24時間の合計を表示します
+- **アニメーション:** `rain_total` だけの場合、画面の雨は直近30分に合わせるため、1時間の値より早く止みます
+- **履歴:** 24時間までは recorder、それより長い期間は長期統計を使います。長期統計は `state_class` のあるセンサーだけにあり、Home Assistant が記録を始めた日からのデータです。その他のセンサーと天気エンティティは recorder に残っている分だけ表示します(初期設定は10日)
+- **Netatmo:** `rain_total` には今日の降水量(Precipitation today)を選び、`rain_rate` は空欄にします。「Precipitation」は直近の測定間隔の量だけで、1時間あたりの値ではありません。直近1時間のセンサー(Precipitation last hour)は `rain_rate` に使えますが、Home Assistant では初期状態で無効です
 
 ## ライセンス
 

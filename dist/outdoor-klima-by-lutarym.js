@@ -1,6 +1,6 @@
 /**
  * outdoor-klima-by-lutarym.js
- * Version 1.2.0
+ * Version 1.3.0
  * Lovelace Custom Card für Home Assistant: Außenklima als animierte Szene.
  *
  * Ansichten: ring (Klimaring, Standard), window (Blick durchs Fenster),
@@ -10,7 +10,7 @@
  * Lizenz: GPL-3.0
  */
 (() => {
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const TAG = 'outdoor-klima-by-lutarym';
 const VIEWS = ['ring', 'window', 'day'];
 const HOUR = 3600e3;
@@ -21,7 +21,11 @@ const HISTORY_MS = 10 * 60e3;
  * ================================================================== */
 const I18N = {
   de: {
-    today: 'l/m² heute', in24: 'l/m² in 24 h', rate: 'mm/h', hum: 'Feuchte', gust: 'Böen', approx: 'ca. ',
+    t_t: 'Außentemperatur', t_h: 'Luftfeuchtigkeit', t_p: 'Luftdruck', t_w: 'Wind', t_s: 'Regenmenge', t_r: 'Niederschlag pro Stunde',
+    h24: '24 Stunden', d3: '3 Tage', d7: '7 Tage', m1: '1 Monat', m3: '3 Monate', m6: '6 Monate', y1: '1 Jahr', close: 'Schließen', more: 'Details in Home Assistant',
+    min: 'Minimum', mean: 'Mittelwert', max: 'Maximum', total: 'Summe', maxHour: 'regenreichste Stunde', max3h: 'regenreichste 3 Stunden', maxDay: 'regenreichster Tag', maxWeek: 'regenreichste Woche', maxMonth: 'regenreichster Monat',
+    band: 'Linie: Mittelwert. Fläche: Minimum bis Maximum.', bandGust: 'Linie: Mittelwert. Fläche: Minimum bis zur stärksten Böe.', since: 'Daten erst ab', failed: 'Der Verlauf konnte nicht geladen werden',
+    today: 'l/m² heute', in24: 'l/m² in 24 h', rate: 'mm/h', hum: 'Luftfeuchtigkeit', gust: 'Böen', approx: 'ca. ',
     ago24: 'vor 24 h', ago12: 'vor 12 h', now: 'jetzt', noHist: 'Kein Verlauf verfügbar', loading: 'Verlauf wird geladen',
     setup: 'Bitte im Editor Entitäten auswählen', next: 'Nächste Ansicht', rain: 'Regen', dry: 'trocken',
     ring: 'Klimaring', window: 'Blick durchs Fenster', day: 'Tageslandschaft',
@@ -33,10 +37,15 @@ const I18N = {
     f_height: 'Feste Höhe in Pixel (leer = automatisch)', f_demo: 'Demo mit Beispielwetter', f_language: 'Sprache der Karte', auto: 'Automatisch',
     s_base: 'Grundwerte', s_rain: 'Regenmesser (optional)', s_wind: 'Wind und Windmesser', s_look: 'Darstellung',
     m_day: 'die Menge seit Mitternacht', m_counter: 'ein fortlaufender Zähler',
-    h_weather: 'Liefert Temperatur, Feuchte, Luftdruck und Wind, wenn der Sensor fehlt, und den vorhergesagten Regen.',
+    h_weather: 'Liefert Temperatur, Luftfeuchtigkeit, Luftdruck und Wind, wenn der Sensor fehlt, und den vorhergesagten Regen.',
+    h_rain_total: 'Netatmo: „Niederschlagsmenge heute“ wählen.',
     h_rain_rate: 'Leer lassen, wenn es nur eine Regenmenge gibt: Dann zählt der Zuwachs der letzten Stunde.',
   },
   en: {
+    t_t: 'Outdoor temperature', t_h: 'Humidity', t_p: 'Air pressure', t_w: 'Wind', t_s: 'Rain amount', t_r: 'Precipitation per hour',
+    h24: '24 hours', d3: '3 days', d7: '7 days', m1: '1 month', m3: '3 months', m6: '6 months', y1: '1 year', close: 'Close', more: 'Details in Home Assistant',
+    min: 'Minimum', mean: 'Average', max: 'Maximum', total: 'Total', maxHour: 'wettest hour', max3h: 'wettest 3 hours', maxDay: 'wettest day', maxWeek: 'wettest week', maxMonth: 'wettest month',
+    band: 'Line: average. Area: minimum to maximum.', bandGust: 'Line: average. Area: minimum to strongest gust.', since: 'Data only since', failed: 'The history could not be loaded',
     today: 'l/m² today', in24: 'l/m² in 24 h', rate: 'mm/h', hum: 'humidity', gust: 'gusts', approx: '~',
     ago24: '24 h ago', ago12: '12 h ago', now: 'now', noHist: 'No history available', loading: 'Loading history',
     setup: 'Please choose entities in the editor', next: 'Next view', rain: 'Rain', dry: 'dry',
@@ -50,9 +59,14 @@ const I18N = {
     s_base: 'Basic values', s_rain: 'Rain gauge (optional)', s_wind: 'Wind and wind gauge', s_look: 'Display',
     m_day: 'the amount since midnight', m_counter: 'a running counter',
     h_weather: 'Provides temperature, humidity, air pressure and wind when the sensor is missing, and the forecast rain.',
+    h_rain_total: 'Netatmo: choose “Precipitation today”.',
     h_rain_rate: 'Leave empty if there is only a rain amount: the increase of the last hour is used then.',
   },
   fr: {
+    t_t: 'Température extérieure', t_h: 'Humidité', t_p: 'Pression atmosphérique', t_w: 'Vent', t_s: 'Quantité de pluie', t_r: 'Précipitations par heure',
+    h24: '24 heures', d3: '3 jours', d7: '7 jours', m1: '1 mois', m3: '3 mois', m6: '6 mois', y1: '1 an', close: 'Fermer', more: 'Détails dans Home Assistant',
+    min: 'Minimum', mean: 'Moyenne', max: 'Maximum', total: 'Total', maxHour: 'heure la plus pluvieuse', max3h: '3 heures les plus pluvieuses', maxDay: 'jour le plus pluvieux', maxWeek: 'semaine la plus pluvieuse', maxMonth: 'mois le plus pluvieux',
+    band: 'Ligne : moyenne. Surface : du minimum au maximum.', bandGust: 'Ligne : moyenne. Surface : du minimum à la plus forte rafale.', since: 'Données disponibles depuis le', failed: 'Impossible de charger l’historique',
     today: 'l/m² ce jour', in24: 'l/m² en 24 h', rate: 'mm/h', hum: 'humidité', gust: 'rafales', approx: 'env. ',
     ago24: 'il y a 24 h', ago12: 'il y a 12 h', now: 'maintenant', noHist: 'Aucun historique disponible', loading: 'Chargement de l’historique',
     setup: 'Choisissez les entités dans l’éditeur', next: 'Vue suivante', rain: 'Pluie', dry: 'sec',
@@ -66,9 +80,14 @@ const I18N = {
     s_base: 'Valeurs de base', s_rain: 'Pluviomètre (facultatif)', s_wind: 'Vent et anémomètre', s_look: 'Affichage',
     m_day: 'la quantité depuis minuit', m_counter: 'un compteur continu',
     h_weather: 'Fournit la température, l’humidité, la pression et le vent si le capteur manque, ainsi que la pluie prévue.',
+    h_rain_total: 'Netatmo : choisir la quantité du jour (« Precipitation today »).',
     h_rain_rate: 'Laisser vide s’il n’y a qu’une quantité de pluie : l’augmentation de la dernière heure est alors utilisée.',
   },
   ja: {
+    t_t: '外気温', t_h: '湿度', t_p: '気圧', t_w: '風', t_s: '雨量', t_r: '1時間あたりの降水量',
+    h24: '24時間', d3: '3日', d7: '7日', m1: '1か月', m3: '3か月', m6: '6か月', y1: '1年', close: '閉じる', more: 'Home Assistant の詳細',
+    min: '最小', mean: '平均', max: '最大', total: '合計', maxHour: '最多の1時間', max3h: '最多の3時間', maxDay: '最多の日', maxWeek: '最多の週', maxMonth: '最多の月',
+    band: '線:平均。面:最小から最大。', bandGust: '線:平均。面:最小から最大瞬間風速。', since: 'データの開始日:', failed: '履歴を読み込めませんでした',
     today: 'L/m² 今日', in24: 'L/m² 24時間', rate: 'mm/h', hum: '湿度', gust: '突風', approx: '約',
     ago24: '24時間前', ago12: '12時間前', now: '現在', noHist: '履歴がありません', loading: '履歴を読み込み中',
     setup: 'エディターでエンティティを選んでください', next: '次の表示', rain: '雨', dry: '雨なし',
@@ -82,6 +101,7 @@ const I18N = {
     s_base: '基本の値', s_rain: '雨量計(任意)', s_wind: '風と風速計', s_look: '表示',
     m_day: '午前0時からの雨量', m_counter: '累積カウンター',
     h_weather: 'センサーがない場合の気温、湿度、気圧、風と、予報の降水量に使います。',
+    h_rain_total: 'Netatmo の場合は今日の降水量(Precipitation today)を選びます。',
     h_rain_rate: '雨量のセンサーしかない場合は空欄にします。直近1時間の増加分を使います。',
   },
 };
@@ -152,19 +172,41 @@ function meanDir(ser, a, b) {
   return x === null || y === null ? null : ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
+/* Sonnenstand für Zeitpunkt und Ort (auf etwa 0,1° genau).
+   e: Höhe in Grad, f: -1 Aufgang bis 1 Untergang, q: Mittagshöhe des Tages (0 bis 1). */
+function sunAt(ms, lat, lon) {
+  const D = Math.PI / 180; const d = ms / 864e5 - 10957.5;
+  const g = (357.529 + 0.98560028 * d) * D;
+  const l = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * D;
+  const ob = 23.439 * D; const la = lat * D;
+  const dec = Math.asin(Math.sin(ob) * Math.sin(l));
+  const ra = Math.atan2(Math.cos(ob) * Math.sin(l), Math.cos(l)) / D;
+  const ha = ((((280.46062 + 360.98564737 * d + lon - ra) % 360) + 540) % 360) - 180;
+  const e = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(ha * D)) / D;
+  const half = Math.acos(Math.max(-1, Math.min(1, -Math.tan(la) * Math.tan(dec)))) / D;
+  const f = Math.max(-1.15, Math.min(1.15, ha / Math.max(half, 1)));
+  return { e, f: lat < 0 ? -f : f, q: Math.max(0, Math.min(1, (90 - Math.abs(lat - dec / D)) / 65)) };
+}
+const nightOf = (e) => Math.max(0, Math.min(1, (3 - e) / 9));   // 3° hell, -6° Nacht
+/* Monat als Zahl 0 bis 12. Südhalbkugel um ein halbes Jahr versetzt, Tropen immer grün. */
+function seasonOf(ms, lat) {
+  const d = new Date(ms); const m = d.getMonth() + (d.getDate() - 1) / 31;
+  return Math.abs(lat) < 23.5 ? 6 : lat < 0 ? (m + 6) % 12 : m;
+}
+
 const DEMO = [
-  { t: 13.4, h: 78, r: 2.4, s: 6.2, w: 22, g: 41, d: 240, p: 1006, pt: -2.4 }, { t: 22.6, h: 45, r: 0, s: 0, w: 8, g: 15, d: 200, p: 1024, pt: 0.3 },
-  { t: 19.3, h: 95, r: 28, s: 36, w: 35, g: 68, d: 225, p: 998, pt: -3.6 }, { t: 11.2, h: 70, r: 0.6, s: 3.1, w: 62, g: 98, d: 290, p: 989, pt: -6.2 },
-  { t: 4.2, h: 99, r: 0, s: 0.2, w: 3, g: 5, d: 90, p: 1019, pt: 0.2 }, { t: -3.1, h: 88, r: 1.5, s: 5, w: 15, g: 28, d: 30, p: 1009, pt: 1.8 },
-  { t: 36.2, h: 28, r: 0, s: 0, w: 10, g: 19, d: 160, p: 1016, pt: -0.4 },
+  { mo: 9.5, t: 13.4, h: 78, r: 2.4, s: 6.2, w: 22, g: 41, d: 240, p: 1006, pt: -2.4 }, { mo: 5.5, t: 22.6, h: 45, r: 0, s: 0, w: 8, g: 15, d: 200, p: 1024, pt: 0.3 },
+  { mo: 7, t: 19.3, h: 95, r: 28, s: 36, w: 35, g: 68, d: 225, p: 998, pt: -3.6 }, { mo: 10, t: 11.2, h: 70, r: 0.6, s: 3.1, w: 62, g: 98, d: 290, p: 989, pt: -6.2, n: 1 },
+  { mo: 2.6, t: 4.2, h: 99, r: 0, s: 0.2, w: 3, g: 5, d: 90, p: 1019, pt: 0.2 }, { mo: 0.5, t: -3.1, h: 88, r: 1.5, s: 5, w: 15, g: 28, d: 30, p: 1009, pt: 1.8 },
+  { mo: 6.7, t: 36.2, h: 28, r: 0, s: 0, w: 10, g: 19, d: 160, p: 1016, pt: -0.4 },
 ];
 
 /* ================================================================== *
  *  Szenen. Jede Karte bekommt ihren eigenen Satz mit eigenem Zustand.
- *  S: geglättete Werte, X: daraus abgeleitet, H: Verlauf, M: was bekannt ist.
+ *  S: geglättete Werte (n: 0 = Tag, 1 = Nacht), X: daraus abgeleitet, H: Verlauf, M: was bekannt ist.
  * ================================================================== */
 function makeScenes(TX) {
-const S = { t: 12, h: 60, r: 0, s: 0, w: 6, g: 8, d: 250 }, X = {}, M = { h: true, d: true }, H = { t: null, r: null, w: null, d: null, p: null };
+const S = { t: 12, h: 60, r: 0, s: 0, w: 6, g: 8, d: 250, n: 0 }, X = {}, M = { h: true, d: true, ring: null, sun: { e: 40, f: 0.5, q: 0.7 }, mo: 6 }, H = { t: null, r: null, w: null, d: null, p: null, e: null };
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v, mix=(a,b,f)=>a+(b-a)*f, TAU=Math.PI*2;
 const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
@@ -178,6 +220,20 @@ const lg=(c,x0,y0,x1,y1,...st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.
 const cv=(w,h)=>{const k=document.createElement('canvas');k.width=Math.max(1,w|0);k.height=Math.max(1,h|0);return k};
 const circ=(c,x,y,r)=>{c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)};
 const sunCol=()=>css(mixc(hex('#ffe9a8'),hex('#ff9d3c'),cl((S.t-18)/16)));
+
+const moon=(c,x,y,r)=>{c.fillStyle='#f3f1e2';c.beginPath();c.arc(x,y,r,-Math.PI/2,Math.PI/2);c.ellipse(x,y,r*.35,r,0,Math.PI/2,-Math.PI/2,true);c.closePath();c.fill()};
+
+/* Jahreszeit: Farbe der Wiese, Farbe und Dichte des Laubs je Monat */
+const LAND=R([0,'#77745c'],[2,'#7d8152'],[3.5,'#6da24a'],[5,'#4f9c48'],[7.3,'#5a9044'],[8.6,'#84903f'],[9.8,'#a07c3a'],[11,'#7b725a'],[12,'#77745c']);
+const LEAF=R([3,'#a5cf62'],[4.5,'#62ab48'],[6,'#3f8640'],[8,'#5a8a3a'],[9,'#c9952e'],[10.3,'#c8622a']);
+const leaves=()=>ramp([[2.8,[0]],[4.2,[1]],[9.3,[1]],[10.9,[0]]],M.mo)[0];
+const glow=e=>Math.exp(-(((e+.5)/5.5)**2));                          // Morgen- und Abendrot
+const sunY=()=>Math.cos(cl(Math.abs(M.sun.f))*Math.PI/2);          // 0 am Horizont, 1 mittags
+const tree=(c,x,y,s,t,dk)=>{const n=leaves(),b=X.wx*.0035*(1+.25*Math.sin(t*2.4+x));c.save();c.translate(x,y);c.transform(1,0,-cl(b,-.35,.35),1,0,0);
+  c.strokeStyle=css(dk([88,68,52]));c.lineCap='round';c.lineWidth=s*.09;c.beginPath();c.moveTo(0,s*.05);c.lineTo(0,-s*.55);c.stroke();
+  c.lineWidth=s*.045;c.beginPath();[[-.3,-.85,-.35],[.3,-.88,-.42],[0,-1,-.5],[-.38,-.6,-.3],[.38,-.64,-.34]].forEach(([p,q,o])=>{c.moveTo(0,s*o);c.lineTo(s*p,s*q)});c.stroke();
+  if(n>.02){const col=dk(ramp(LEAF,M.mo));c.globalAlpha*=cl(n*1.6);[[-.24,-.62,.27],[.25,-.64,.27],[0,-.86,.3],[0,-.58,.28]].forEach(([p,q,r],i)=>{c.fillStyle=css(mixc(col,i%2?WHITE:[0,0,0],.07));c.beginPath();circ(c,s*p,s*q,s*r*(.45+.55*n));c.fill()})}
+  c.restore()};
 
 function derive(t){
   X.snow = S.t<=.6; X.wet = Math.sqrt(cl(S.r/30));
@@ -221,19 +277,20 @@ const fenster=()=>{const lo=cv(72,44),lo2=cv(34,21),l2=lo2.getContext('2d'),l=lo
  const fr=[];for(let i=0;i<46;i++){const e=hash(i*3),side=i%4;fr.push({s:side,p:e,l:.12+hash(i*5)*.26,a:(hash(i*9)-.5)*.9,b:Array.from({length:6},(_,j)=>hash(i*11+j))})}
  return{size(w,h){W=w;H=h;fog=cv(w/2,h/2);fc=fog.getContext('2d');fc.fillStyle='#dfe6ec';fc.fillRect(0,0,w,h)},
  draw(c,w,h,dt,t){
-  const sky=mixc(ramp(R([-10,'#8fb4e0'],[8,'#7fa9c9'],[20,'#6fb0e0'],[34,'#f2b56a']),S.t),[88,98,112],X.cloud*.8),land=ramp(R([-6,'#c3d2e0'],[1,'#6f7258'],[8,'#7a6a34'],[16,'#2f6b3a'],[36,'#a07a34']),S.t);
-  l.fillStyle=lg(l,0,0,0,30,[0,css(mixc(sky,[20,40,80],.25))],[1,css(sky)]);l.fillRect(0,0,72,44);
-  l.fillStyle=`rgba(255,226,150,${1-X.cloud})`;l.beginPath();circ(l,54,9,5);l.fill();
+  const sky=mixc(ramp(R([-10,'#8fb4e0'],[8,'#7fa9c9'],[20,'#6fb0e0'],[34,'#8cc2e6']),S.t),[88,98,112],X.cloud*.8),land=mixc(ramp(LAND,M.mo),WHITE,X.snow&&S.r>.03?.7:0),gl=glow(M.sun.e)*.8*(1-X.cloud*.7),lv=leaves();
+  l.fillStyle=lg(l,0,0,0,30,[0,css(mixc(sky,[20,40,80],.25))],[.6,css(mixc(sky,[240,128,62],gl))],[1,css(sky)]);l.fillRect(0,0,72,44);
+  l.fillStyle=S.n>.5?`rgba(255,255,255,${(1-X.cloud*.7)*S.n})`:`rgba(255,226,150,${(1-X.cloud)*(1-S.n)})`;l.beginPath();if(S.n>.5)circ(l,54,9,3.5);else circ(l,36+31*M.sun.f,28-sunY()*(17+5*M.sun.q),5);l.fill();
   l.fillStyle=css(mixc(land,sky,.45));l.beginPath();l.moveTo(0,44);for(let x=0;x<=72;x+=3)l.lineTo(x,27+Math.sin(x*.12)*3);l.lineTo(72,44);l.fill();
-  l.fillStyle=css(mixc(land,[0,0,0],.18));for(let i=0;i<6;i++){const b=X.wx*.07*(1+.3*Math.sin(t*3+i));l.beginPath();l.ellipse(6+i*13+b,27+hash(i)*4,5.5,8+hash(i+3)*4,b*.05,0,TAU);l.fill()}
+  l.fillStyle=css(mixc(mixc([92,78,64],ramp(LEAF,M.mo),lv),[0,0,0],.18),.45+.55*lv);for(let i=0;i<6;i++){const b=X.wx*.07*(1+.3*Math.sin(t*3+i));l.beginPath();l.ellipse(6+i*13+b,27+hash(i)*4,5.5,8+hash(i+3)*4,b*.05,0,TAU);l.fill()}
   l.fillStyle=css(mixc(land,[0,0,0],.38));l.fillRect(0,37,72,7);
+  if(S.n>.01){l.globalCompositeOperation='multiply';l.fillStyle=css(mixc(WHITE,[52,64,104],S.n*(1-gl*.5)));l.fillRect(0,0,72,44);l.globalCompositeOperation='source-over'}
   l2.imageSmoothingQuality='high';l2.drawImage(lo,0,0,34,21);c.imageSmoothingQuality='high';c.drawImage(lo2,0,0,w,h);
   if(++k%4===0){fc.globalCompositeOperation='source-over';fc.fillStyle='rgba(223,230,236,.03)';fc.fillRect(0,0,w,h)}
   const want=X.snow?0:X.wet*34;if(S.r>.03&&!X.snow&&sl.length<want&&Math.random()<dt*22)sl.push({x:Math.random()*w,y:-5,r:2+Math.random()*3.2,v:20,p:0});
   fc.globalCompositeOperation='destination-out';fc.lineCap='round';fc.fillStyle='#000';
   for(let i=sl.length;i--;){const d=sl[i];d.p-=dt;if(d.p<0){d.p=.15+Math.random()*.6;d.v=Math.random()<.3?4:40+Math.random()*190*(.5+X.wet)}
    const x0=d.x,y0=d.y;d.y+=d.v*dt;d.x+=X.wx*.35*dt*d.v/60;fc.lineWidth=d.r*.9;fc.beginPath();fc.moveTo(x0/2,y0/2);fc.lineTo(d.x/2,d.y/2);fc.stroke();if(d.y>h+8)sl.splice(i,1)}
-  c.globalAlpha=cl(.05+X.mist*.72);c.drawImage(fog,0,0,w,h);c.globalAlpha=1;
+  c.globalAlpha=cl(.05+X.mist*.72)*(1-S.n*.68);c.drawImage(fog,0,0,w,h);c.globalAlpha=1;
   const bead=(x,y,r,s=1.15)=>{c.fillStyle='rgba(20,34,50,.36)';c.beginPath();c.ellipse(x,y,r,r*s,0,0,TAU);c.fill();c.fillStyle='rgba(235,244,252,.5)';c.beginPath();c.ellipse(x,y+r*.35,r*.72,r*s*.55,0,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.95)';c.beginPath();circ(c,x-r*.3,y-r*.4,Math.max(.5,r*.2));c.fill()};
   if(!X.snow){const n=be.length*cl(X.wet*1.3+(X.mist>.5?(X.mist-.5)*.8:0));for(let i=0;i<n;i++)bead(be[i].x*w,be[i].y*h,be[i].r);sl.forEach(d=>bead(d.x,d.y,d.r,1.5))}
   if(X.snow&&S.r>.03)f2.draw(c,0,0,w,h,dt,t);
@@ -248,13 +305,18 @@ const tag=()=>{const st=Array.from({length:260},()=>({x:Math.random(),y:Math.ran
   const N=24,x0=16,x1=w-16,X_=i=>x0+(x1-x0)*i/N;
   const hr=H.t?H.t.slice():Array(25).fill(S.t);hr[N]=S.t;const ra=H.r||Array(N).fill(0);
   const lo=Math.min(...hr),hi=Math.max(...hr),Y=q=>mix(h*.68,h*.5,(q-lo)/Math.max(6,hi-lo)),yAt=x=>{const f=cl((x-x0)/(x1-x0))*N,i=Math.min(N-1,f|0);const u=f-i,e=u*u*(3-2*u);return Y(mix(hr[i],hr[i+1],e))};
-  c.fillStyle=lg(c,0,0,w,0,[0,'#1c2b4a'],[.35,'#28508a'],[.7,'#2e6aa8'],[1,css(mixc(hex('#2e6aa8'),[70,82,98],X.cloud))]);c.fillRect(0,0,w,h);
-  const mx=Math.max(4,...ra),top=h*.265,cw=(x1-x0)/N;
+  const es=H.e||Array(49).fill(M.sun.e),day=(e,i)=>mixc(mixc(hex('#2e6aa8'),[70,82,98],i===48?X.cloud*.8:0),[13,21,46],cl((3-e)/9));
+  c.fillStyle=lg(c,x0,0,x1,0,...es.map((e,i)=>[i/48,css(day(e,i))]));c.fillRect(0,0,w,h);
+  c.fillStyle=lg(c,x0,0,x1,0,...es.map((e,i)=>[i/48,css([240,128,62],glow(e)*.62)]));c.fillRect(0,0,w,h);
+  c.fillStyle=lg(c,0,0,0,h*.62,[0,'rgba(14,24,50,.62)'],[1,'rgba(14,24,50,0)']);c.fillRect(0,0,w,h*.62);
+  c.fillStyle='#fff';for(let i=0;i<70;i++){const u=hash(i+21),e=es[Math.round(u*48)];if(e>-4)continue;c.globalAlpha=.35+.3*Math.sin(t*1.2+i);c.beginPath();circ(c,X_(u*24),h*(.22+hash(i+60)*.34),.5+hash(i+5)*.7);c.fill()}c.globalAlpha=1;
+  const mx=Math.max(4,...ra),top=Math.min(h*.45,Math.max(h*.265,M.top||0)),cw=(x1-x0)/N;
   ra.forEach((q,i)=>{if(q<.03)return;const H=q/mx*(h*.25)+3,x=X_(i);c.fillStyle='rgba(120,195,250,.5)';c.beginPath();c.roundRect(x+1.5,top,cw-3,H,[0,0,3,3]);c.fill()});
   c.strokeStyle='rgba(190,225,255,.8)';c.lineWidth=1.3;c.beginPath();st.forEach((o,n)=>{const i=Math.min(N-1,o.x*N|0),q=ra[i];if(q<.03||o.z>.15+Math.sqrt(q/mx))return;const x=X_(o.x*N),b=yAt(x);o.y+=dt*(.9+o.z);if(o.y>1)o.y=0;const y=mix(top+4,b,o.y);if(X.snow){circ(c,x,y,1.3)}else{c.moveTo(x,y);c.lineTo(x-X.ux*2,y-8)}});c.stroke();
-  if(H.p){const a=Math.min(...H.p),z=Math.max(...H.p),m=(a+z)/2,g=Math.max(6,z-a),py=q=>h*.4-(q-m)/g*h*.13;c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.6;c.setLineDash([2,5]);c.lineCap='round';c.beginPath();H.p.forEach((q,i)=>i?c.lineTo(X_(i),py(q)):c.moveTo(X_(0),py(q)));c.stroke();c.setLineDash([])}
+  if(H.p){const a=Math.min(...H.p),z=Math.max(...H.p),m=(a+z)/2,g=Math.max(6,z-a),py=q=>Math.max(h*.4,top+h*.07)-(q-m)/g*h*.13;c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.6;c.setLineDash([2,5]);c.lineCap='round';c.beginPath();H.p.forEach((q,i)=>i?c.lineTo(X_(i),py(q)):c.moveTo(X_(0),py(q)));c.stroke();c.setLineDash([])}
   const mh=8+X.mist*44;c.fillStyle=`rgba(230,240,248,${.12+X.mist*.4})`;c.beginPath();c.moveTo(0,yAt(0));for(let x=0;x<=w;x+=6)c.lineTo(x,yAt(x)-mh-Math.sin(x*.03+t*.6)*(2+X.mist*5));c.lineTo(w,h);c.lineTo(0,h);c.fill();
   c.fillStyle=lg(c,x0,0,x1,0,...hr.map((q,i)=>[i/N,css(ramp(TEMP,q))]));c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+4;x+=4)c.lineTo(x,yAt(x));c.lineTo(w,h);c.fill();
+  [.09,.33,.58,.84].forEach((u,i)=>{const X0=x0+(x1-x0)*u;tree(c,X0,yAt(X0)+1,h*(.085+.02*hash(i)),t,q=>mixc(q,[10,16,34],cl((3-es[Math.round(u*48)])/9)*.5))});
   c.fillStyle=lg(c,0,h*.55,0,h,[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.42)']);c.fillRect(0,h*.55,w,h*.45);
   c.font='700 14px Roboto,sans-serif';c.textAlign='center';c.fillStyle='#fff';
   if(hi-lo>.5)for(const e of[lo,hi]){const i=hr.indexOf(e),x=cl(X_(i),x0+20,x1-22);c.fillText(Math.round(e*(M.f?1.8:1)+(M.f?32:0)).toString().replace('-','−')+'°',x,yAt(X_(i))+18)}
@@ -268,20 +330,25 @@ const tag=()=>{const st=Array.from({length:260},()=>({x:Math.random(),y:Math.ran
  }}};
 
 const ring=()=>{const f=new Fall(110),ri=new Rings();return{draw(c,w,h,dt,t){
-  c.fillStyle='#14181d';c.fillRect(0,0,w,h);const x=w/2,y=h/2,r=Math.min(h*.33,w*.23);
+  c.fillStyle='#14181d';c.fillRect(0,0,w,h);const{x,y,r}=M.ring||{x:w/2,y:h/2,r:Math.min(w,h)*.4},ni=(q,k)=>mixc(q,[10,16,34],S.n*k);
   c.save();c.beginPath();circ(c,x,y,r);c.clip();
-  const sky=mixc(ramp(R([-10,'#7fa3dc'],[8,'#6fa2bd'],[20,'#4ea3e0'],[34,'#f09a48']),S.t),[84,94,108],X.cloud*.75);c.fillStyle=lg(c,0,y-r,0,y+r,[0,css(mixc(sky,[10,30,70],.3))],[1,css(mixc(sky,WHITE,.25))]);c.fillRect(x-r,y-r,2*r,2*r);
-  c.globalAlpha=1-X.cloud*.9;c.fillStyle=sunCol();c.beginPath();circ(c,x+r*.45,y-r*.5,r*.17);c.fill();c.globalAlpha=1;
-  c.save();c.translate(x-r,0);clouds(c,2*r,y-r*.72,t,Math.round(X.cloud*5),r*.15,css(mixc(WHITE,[130,140,152],X.wet),.95));c.restore();
-  const land=mixc(ramp(R([0,'#7f8060'],[8,'#7c8a48'],[17,'#3f8a4a'],[36,'#b08a3c']),S.t),WHITE,X.snow&&S.r>.03?.8:0);
-  [[.3,.35],[.52,0]].forEach(([o,m],i)=>{c.fillStyle=css(mixc(land,sky,m));c.beginPath();c.moveTo(x-r,y+r);for(let k=-r;k<=r;k+=5)c.lineTo(x+k,y+r*o+Math.sin(k/r*3+i*2)*r*.1);c.lineTo(x+r,y+r);c.fill()});
-  if(X.mist>.02){c.fillStyle=lg(c,0,y-r*.2,0,y+r,[0,'rgba(236,241,245,0)'],[.5,`rgba(236,241,245,${X.mist*.65})`],[1,`rgba(236,241,245,${X.mist*.2})`]);c.fillRect(x-r,y-r*.2,2*r,1.2*r)}
+  const sky0=mixc(ramp(R([-10,'#7fa3dc'],[8,'#6fa2bd'],[20,'#4ea3e0'],[34,'#7fbde6']),S.t),[84,94,108],X.cloud*.75);const sky=ni(sky0,.86),gl=glow(M.sun.e)*.75*(1-X.cloud*.7);c.fillStyle=lg(c,0,y-r,0,y+r,[0,css(mixc(sky,[10,30,70],.3))],[1,css(sky)],[.68,css(mixc(mixc(sky,WHITE,.25*(1-S.n*.6)),[240,128,62],gl))]);c.fillRect(x-r,y-r,2*r,2*r);
+  c.globalAlpha=(1-X.cloud*.9)*(1-S.n);c.fillStyle=sunCol();c.beginPath();circ(c,x+r*.8*M.sun.f,y+r*(.32-sunY()*(.7+.24*M.sun.q)),r*.15);c.fill();
+  if(S.n>.02){c.fillStyle='#fff';for(let i=0;i<34;i++){c.globalAlpha=S.n*(1-X.cloud*.9)*(.45+.4*Math.sin(t*1.3+i*2));c.beginPath();circ(c,x+(hash(i+40)*2-1)*r,y-r+hash(i+80)*r*1.15,.6+hash(i+7)*.9);c.fill()}
+   c.globalAlpha=S.n*(1-X.cloud*.65);moon(c,x+r*.45,y-r*.5,r*.15)}
+  c.globalAlpha=1;
+  c.save();c.translate(x-r,0);clouds(c,2*r,y-r*.72,t,Math.round(X.cloud*5),r*.15,css(ni(mixc(WHITE,[130,140,152],X.wet),.68),.95));c.restore();
+  const land=ni(mixc(ramp(LAND,M.mo),WHITE,X.snow&&S.r>.03?.8:0),.62);
+  [[.3,.35],[.52,0]].forEach(([o,m],i)=>{c.fillStyle=css(mixc(land,sky,m));c.beginPath();c.moveTo(x-r,y+r);for(let k=-r;k<=r;k+=5)c.lineTo(x+k,y+r*o+Math.sin(k/r*3+i*2)*r*.1);c.lineTo(x+r,y+r);c.fill();[[-.76,.27],[.7,.3],[-.52,.2],[.88,.22]].slice(i*2,i*2+2).forEach(([k,s])=>tree(c,x+r*k,y+r*(o+Math.sin(k*3+i*2)*.1+.02),r*s*(i?1.15:1),t,q=>ni(q,.62)))});
+  if(X.mist>.02){c.globalAlpha=1-S.n*.65;c.fillStyle=lg(c,0,y-r*.2,0,y+r,[0,'rgba(236,241,245,0)'],[.5,`rgba(236,241,245,${X.mist*.65})`],[1,`rgba(236,241,245,${X.mist*.2})`]);c.fillRect(x-r,y-r*.2,2*r,1.2*r);c.globalAlpha=1}
   const ly=y+r-cl(X.amt)*r*.95;if(S.s>.1){c.fillStyle=X.snow?'rgba(244,248,252,.92)':'rgba(52,132,205,.8)';c.beginPath();c.moveTo(x-r,y+r);for(let k=-r;k<=r;k+=4)c.lineTo(x+k,ly+Math.sin(k*.07-t*2.4*(X.ux||1))*(1+S.w*.05));c.lineTo(x+r,y+r);c.fill()}
   ri.draw(c,dt,.3);f.draw(c,x-r,y-r,2*r,2*r,dt,t,{floor:()=>S.s>.1?ly:y+r,hit:(a,b)=>{if(!X.snow&&S.s>.1&&Math.random()<.5)ri.add(a,b,8)}});
   c.restore();
-  for(let i=0;i<60;i++){const a=i/60*TAU-Math.PI/2,on=M.h&&i<S.h*.6;c.strokeStyle=on?'#62bdf5':'rgba(255,255,255,.16)';c.lineWidth=on?3.2:2;c.lineCap='round';c.beginPath();c.moveTo(x+Math.cos(a)*(r+7),y+Math.sin(a)*(r+7));c.lineTo(x+Math.cos(a)*(r+14),y+Math.sin(a)*(r+14));c.stroke()}
-  c.font='500 13px Roboto,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#b9c2cc';TX.card.forEach((s,i)=>{if(r<66||M.d&&Math.abs(((S.d-i*90+540)%360)-180)<17)return;const a=i*Math.PI/2-Math.PI/2;c.fillText(s,x+Math.cos(a)*(r+25),y+Math.sin(a)*(r+25))});
-  const a=(S.d-90)*Math.PI/180,wo=Math.sin(t*7)*.012*cl(S.w/40);c.save();c.translate(x,y);c.rotate(a+wo);if(M.d){c.fillStyle='#ffd45c';c.beginPath();c.moveTo(r+5,0);c.lineTo(r+27,-11);c.lineTo(r+22,0);c.lineTo(r+27,11);c.fill()}
+  // Skala der Luftfeuchtigkeit. Die Himmelsrichtungen stehen in der Skala, damit der Ring den Platz ausnutzt.
+  const z=r/100,names=r>=78;
+  for(let i=0;i<60;i++){if(names&&i%15===0)continue;const a=i/60*TAU-Math.PI/2,on=M.h&&i<S.h*.6;c.strokeStyle=on?'#62bdf5':'rgba(255,255,255,.16)';c.lineWidth=(on?4:2.6)*z;c.lineCap='round';c.beginPath();c.moveTo(x+Math.cos(a)*(r+7*z),y+Math.sin(a)*(r+7*z));c.lineTo(x+Math.cos(a)*(r+15*z),y+Math.sin(a)*(r+15*z));c.stroke()}
+  if(names){c.font=`700 ${Math.round(cl(r*.125,11,20))}px Roboto,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#dfe6ee';TX.card.forEach((s,i)=>{if(M.d&&Math.abs(((S.d-i*90+540)%360)-180)<9)return;const a=i*Math.PI/2-Math.PI/2;c.fillText(s,x+Math.cos(a)*(r+11*z),y+Math.sin(a)*(r+11*z))});c.textBaseline='alphabetic'}
+  const a=(S.d-90)*Math.PI/180,wo=Math.sin(t*7)*.012*cl(S.w/40);c.save();c.translate(x,y);c.rotate(a+wo);if(M.d){c.fillStyle='#ffd45c';c.strokeStyle='#14181d';c.lineWidth=5*z;c.lineJoin='round';c.beginPath();c.moveTo(r-6*z,0);c.lineTo(r+19*z,-12*z);c.lineTo(r+14*z,0);c.lineTo(r+19*z,12*z);c.closePath();c.stroke();c.fill()}
   c.strokeStyle='#ffd45c';c.lineWidth=2;for(let i=0;i<7;i++){const u=(hash(i)+t*(.12+S.w*.012))%1,R0=mix(r*1.0,-r,u),o=(i-3)*r*.2;if(o*o+R0*R0>r*r*.95)continue;c.globalAlpha=Math.sin(u*Math.PI)*.75*cl(S.w/12);c.beginPath();c.moveTo(R0,o);c.lineTo(R0+8+S.w*.35,o);c.stroke()}c.restore();c.globalAlpha=1;
  }}};
 
@@ -309,6 +376,380 @@ return {
  * ================================================================== */
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M6 10l6-6 6 6"/></svg>';
 
+/* ================================================================== *
+ *  Verlauf eines Messwerts: 24 Stunden bis 1 Jahr
+ *  Bis 24 Stunden aus dem Verlauf, darüber aus der Langzeitstatistik.
+ *  Ohne Statistik (keine state_class) bleibt der Verlauf, soweit er reicht.
+ * ================================================================== */
+const DAY = 24 * HOUR;
+const RANGES = [
+  { k: 'h24', d: 1, line: 'raw', rain: 'hour' }, { k: 'd3', d: 3, line: 'hour', rain: 'h3' }, { k: 'd7', d: 7, line: 'hour', rain: 'day' },
+  { k: 'm1', d: 30, line: 'day', rain: 'day' }, { k: 'm3', d: 91, line: 'day', rain: 'week' }, { k: 'm6', d: 182, line: 'day', rain: 'week' },
+  { k: 'y1', d: 365, line: 'day', rain: 'month' },
+];
+const HCOL = { t: '#e0602c', h: '#2f8fd4', p: '#8b72d6', w: '#b98200', s: '#3a86d8', r: '#3a86d8' };
+
+/* Anfang der Stunde, des Tages, der Woche oder des Monats, in Ortszeit */
+function floorTo(ms, unit) {
+  const d = new Date(ms);
+  if (unit === 'hour') d.setMinutes(0, 0, 0);
+  else if (unit === 'h3') d.setHours(Math.floor(d.getHours() / 3) * 3, 0, 0, 0);
+  else {
+    d.setHours(0, 0, 0, 0);
+    if (unit === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    if (unit === 'month') d.setDate(1);
+  }
+  return +d;
+}
+function nextOf(ms, unit) {
+  const d = new Date(ms);
+  if (unit === 'hour') return ms + HOUR;
+  if (unit === 'h3') d.setHours(d.getHours() + 3);
+  else if (unit === 'day') d.setDate(d.getDate() + 1);
+  else if (unit === 'week') d.setDate(d.getDate() + 7);
+  else d.setMonth(d.getMonth() + 1);
+  return Math.max(+d, ms + HOUR);
+}
+function binsOf(a, b, unit) {
+  const out = [];
+  for (let x = floorTo(a, unit); x < b; x = nextOf(x, unit)) out.push({ a: x, b: nextOf(x, unit), v: null });
+  return out;
+}
+function niceTicks(lo, hi, n) {
+  const raw = (hi - lo) / n || 1; const p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((q) => q * p).find((q) => q >= raw);
+  const out = [];
+  for (let i = Math.floor(lo / step + 1e-9); out.length < 2 || out[out.length - 1] < hi - 1e-9; i += 1) out.push(+(i * step).toFixed(6));
+  return { ticks: out, step };
+}
+
+class HistoryPanel {
+  constructor(card) { this.card = card; this.k = 'h24'; }
+
+  /** Welche Entität gehört zum Wert? kind: bars = Regenmenge, line = Messwert. */
+  source(role) {
+    const c = this.card._config;
+    if (c.demo) return { role: role === 'r' ? 's' : role, id: null, bars: role === 'r' || role === 's' };
+    if (role === 'r' || role === 's') {
+      if (role === 'r' && this.card._rateOk()) return { role: 'r', id: c.rain_rate };
+      if (c.rain_total) return { role: 's', id: c.rain_total, bars: true };
+      return c.rain_rate ? { role: 'r', id: c.rain_rate } : null;
+    }
+    const q = this.card._src(role);
+    return q && { role, id: q.id, w: q.w };
+  }
+
+  open(role) {
+    const src = this.source(role);
+    if (!src) return false;
+    this.src = src;
+    this.data = null;
+    const L = this.L = I18N[this.card._lang];
+    this.close();
+    const D = this.el = document.createElement('dialog');
+    D.className = 'hist';
+    D.setAttribute('aria-label', L[`t_${src.role}`]);
+    D.innerHTML = `<div class="box"><header><h2>${L[`t_${src.role}`]}</h2><button type="button" class="x" aria-label="${L.close}">✕</button></header>
+      <div class="chips" role="group">${RANGES.map((r) => `<button type="button" data-k="${r.k}">${L[r.k]}</button>`).join('')}</div>
+      <div class="sum"></div><div class="plot" tabindex="0" role="group"><svg aria-hidden="true"></svg><div class="tip" hidden aria-live="polite"></div><div class="info" hidden></div></div>
+      <p class="note"></p>${src.id ? `<button type="button" class="more">${L.more}</button>` : ''}</div>`;
+    this.card.shadowRoot.append(D);
+    const q = (s) => D.querySelector(s);
+    q('.x').addEventListener('click', () => this.close());
+    D.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === D) this.close(); });
+    D.addEventListener('close', () => { if (this.el === D) this.close(); });
+    D.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => { this.k = b.dataset.k; this.load(); }));
+    if (q('.more')) q('.more').addEventListener('click', () => { this.close(); this.card._moreInfo(src.id); });
+    const P = q('.plot');
+    P.addEventListener('pointermove', (e) => this.hover(e.clientX - P.getBoundingClientRect().left));
+    P.addEventListener('pointerdown', (e) => this.hover(e.clientX - P.getBoundingClientRect().left));
+    P.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') this.point(null); });
+    P.addEventListener('keydown', (e) => {
+      const n = this.pts ? this.pts.length : 0; const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!n || !s) return;
+      e.preventDefault();
+      this.point(Math.max(0, Math.min(n - 1, (this.at === null ? n : this.at) + s)));
+    });
+    this.ro = new ResizeObserver(() => this.draw());
+    this.ro.observe(P);
+    D.showModal();
+    this.load();
+    return true;
+  }
+
+  close() {
+    if (!this.el) return;
+    const D = this.el;
+    this.el = null;
+    this.req = null;
+    this.ro.disconnect();
+    if (D.open) D.close();
+    D.remove();
+  }
+
+  async load() {
+    const R = RANGES.find((r) => r.k === this.k); const L = this.L;
+    this.el.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === this.k)));
+    const tok = this.req = {};
+    this.el.querySelector('.plot').classList.add('busy');
+    if (!this.data) this.info(L.loading);
+    const to = Date.now(); const from = to - R.d * DAY;
+    let data = null; let failed = false;
+    try { data = this.src.bars ? await this.rain(R, from, to) : await this.line(R, from, to); } catch (e) {
+      console.warn(`[${TAG}] history:`, e);
+      failed = true;
+    }
+    if (this.req !== tok || !this.el) return;
+    this.data = { R, from, to, ...(data || { pts: [] }) };
+    this.el.querySelector('.plot').classList.remove('busy');
+    const has = this.data.pts.some((p) => p.v !== null);
+    this.info(has ? '' : failed ? L.failed : L.noHist);
+    this.at = null;
+    this.draw();
+  }
+
+  /* ---- Daten ---- */
+
+  read(v) {
+    const st = this.card._hass.states[this.src.id];
+    return v === null || v === undefined ? null : READ[this.src.role](v, (st && st.attributes) || {}, false);
+  }
+
+  async stats(id, from, to, period, types) {
+    const a = await this.card._hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(from).toISOString(), end_time: new Date(to).toISOString(), statistic_ids: [id], period, types });
+    return (a && a[id]) || [];
+  }
+
+  /** Einzelwerte als [Zeit, Wert]. Bei der Wetter-Entität stecken sie in den Attributen. */
+  async raw(from, to) {
+    const { id, w, role } = this.src;
+    const start = Math.max(from, to - 31 * DAY);
+    const a = await this.card._hass.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(to).toISOString(), entity_ids: [id], minimal_response: !w, no_attributes: !w, significant_changes_only: false });
+    let at = ((this.card._hass.states[id] || {}).attributes) || {};
+    return ((a && a[id]) || []).map((x) => { if (x.a) at = { ...at, ...x.a }; return [(x.lu || x.lc) * 1000, READ[role](x.s, at, w)]; });
+  }
+
+  async line(R, from, to) {
+    const { role, id, w } = this.src;
+    const now = this.card._read(role);
+    if (!id) return this.demo(R, from, to);
+    if (R.line !== 'raw' && !w) {
+      const rows = await this.stats(id, from, to, R.line, ['mean', 'min', 'max']);
+      if (rows.some((x) => x.mean !== null && x.mean !== undefined)) {
+        const pts = rows.map((x) => ({ a: x.start, b: Math.min(x.end, to), v: this.read(x.mean), lo: this.read(x.min), hi: this.read(x.max) }));
+        const g = role === 'w' && this.card._config.wind_gust;
+        if (g) {
+          const st = this.card._hass.states[g];
+          const top = new Map((await this.stats(g, from, to, R.line, ['max'])).map((x) => [x.start, READ.g(x.max, (st && st.attributes) || {}, false)]));
+          pts.forEach((p) => { const x = top.get(p.a); if (x !== null && x !== undefined) p.hi = Math.max(p.hi, x); });
+        }
+        return { pts, unit: R.line, band: true, now };
+      }
+    }
+    const ser = await this.raw(from, to);
+    if (!ser.length) return { pts: [] };
+    const step = R.line === 'raw' ? DAY / 96 : R.line === 'hour' ? HOUR : 0;
+    const bins = step ? Array.from({ length: Math.round((to - from) / step) }, (_, i) => ({ a: from + i * step, b: from + (i + 1) * step })) : binsOf(from, to, 'day');
+    const pts = [];
+    let i = 0; let held = null;
+    bins.forEach((x) => {
+      const b = Math.min(x.b, to); let lo = held; let hi = held;
+      while (i < ser.length && ser[i][0] < b) { const y = ser[i][1]; held = y; if (y !== null) { lo = lo === null ? y : Math.min(lo, y); hi = hi === null ? y : Math.max(hi, y); } i += 1; }
+      if (b > ser[0][0]) pts.push({ a: x.a, b, v: meanOf(ser, Math.max(x.a, ser[0][0]), b), lo, hi });
+    });
+    return { pts, unit: R.line, band: R.line !== 'raw', now };
+  }
+
+  async rain(R, from, to) {
+    const { id } = this.src;
+    if (!id) return this.demo(R, from, to);
+    const bins = binsOf(R.rain === 'hour' ? to - 23 * HOUR : R.rain === 'h3' ? from + 3 * HOUR : R.d <= 30 ? floorTo(to, 'day') - (R.d - 1.5) * DAY : from, to, R.rain);
+    const a = bins[0].a;
+    const put = (t, v) => { const b = bins.find((x) => t >= x.a && t < x.b); if (b) b.v = (b.v || 0) + v; };
+    const fine = R.d <= 7;
+    let rows = R.d > 1 ? await this.stats(id, a - (fine ? HOUR : 0), to, fine ? 'hour' : 'day', ['change', 'max']) : [];
+    rows = rows.filter((x) => (x.change !== null && x.change !== undefined) || (x.max !== null && x.max !== undefined));
+    let first = rows.length ? rows[0].start : null;
+    let seen = a;                       // bis hierhin reicht die Statistik
+    if (rows.length) {
+      const sum = rows.some((x) => x.change !== null && x.change !== undefined);
+      if (sum) rows.forEach((x) => { if (x.start >= a) put(x.start, Math.max(0, this.read(x.change || 0) || 0)); });
+      else if (fine) { const ser = rows.map((x) => [x.start, this.read(x.max)]); rows.forEach((x) => { if (x.start >= a) put(x.start, riseOf(ser, x.start - 1, x.start)); }); }
+      else if (this.card._config.rain_total_mode === 'counter') { const ser = rows.map((x) => [x.start, this.read(x.max)]); rows.forEach((x) => put(x.start, riseOf(ser, x.start - 1, x.start))); }
+      else rows.forEach((x) => put(x.start, this.read(x.max) || 0));
+      seen = fine ? rows[rows.length - 1].end : to;
+    }
+    if (!rows.length || fine) {         // Rest seit der letzten vollen Stunde, oder alles aus dem Verlauf
+      const ser = await this.raw(seen - HOUR, to);
+      if (ser.length) {
+        if (first === null) first = ser[0][0];
+        const start = Math.max(seen, rows.length ? 0 : ser[0][0]);
+        bins.forEach((x) => { const p = Math.max(x.a, start); const q = Math.min(x.b, to); if (q > p) x.v = (x.v || 0) + riseOf(ser, p, q); });
+      }
+    } else {                            // die Tageswerte enthalten die laufende Stunde noch nicht
+      const last = rows[rows.length - 1]; const day = floorTo(to, 'day');
+      const cur = this.card._V ? this.card._V.s : null;
+      const had = last.start >= day ? Math.max(0, this.read(last.change === null || last.change === undefined ? last.max : last.change) || 0) : 0;
+      if (cur !== null && cur > had && (this.card._config.rain_total_mode !== 'counter' || last.change !== undefined)) put(to - 1, cur - had);
+    }
+    return { pts: bins, unit: R.rain, bars: true, first };
+  }
+
+  /** Beispielwerte für den Demomodus */
+  demo(R, from, to) {
+    const V = this.card._collect(); const { role } = this.src;
+    const n = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5; return s - Math.floor(s); };
+    if (this.src.bars) {
+      const pts = binsOf(from + (R.d < 4 ? HOUR : 0), to, R.rain);
+      const days = (pts[0].b - pts[0].a) / DAY;
+      pts.forEach((x, i) => { x.v = days < 1 ? (n(i) > 0.72 ? n(i + 7) * 2.4 : 0) : Math.max(0, n(i) - 0.35) * 11 * Math.sqrt(days) * 1.6; });
+      return { pts, unit: R.rain, bars: true };
+    }
+    const amp = { t: [4, 9], h: [12, 8], p: [2, 12], w: [6, 9] }[role];
+    const step = R.line === 'raw' ? DAY / 96 : R.line === 'hour' ? HOUR : DAY; const N = Math.round((to - from) / step);
+    const y = (ms) => { const d = (ms - to) / DAY; return amp[0] * (role === 't' || role === 'w' ? Math.sin(d * 6.28 + 1) - Math.sin(1) : Math.sin(d * 2.1)) + amp[1] * (Math.sin(d / 5.3) * 0.5 + (role === 't' ? 1 - Math.cos((d / 365) * 6.28) : Math.sin(d / 2.7) * 0.5)); };
+    const lim = (v) => (role === 'h' ? Math.max(20, Math.min(100, v)) : role === 'w' ? Math.max(0, v) : v);
+    const pts = Array.from({ length: N }, (_, i) => { const a = from + i * step; const v = V[role] + (step === DAY ? y(a) - y(a) * 0.2 : y(a)) - (y(to) || 0); const s = step === DAY ? amp[0] : 0.6; return { a, b: a + step, v: lim(v), lo: lim(v - s * (0.7 + n(i) * 0.5)), hi: lim(v + s * (0.7 + n(i + 3) * 0.7)) }; });
+    return { pts, unit: R.line, band: R.line !== 'raw', now: V[role] };
+  }
+
+  /* ---- Anzeige ---- */
+
+  /** Umrechnung in die angezeigte Einheit */
+  show(v) {
+    const c = this.card._config; const { role } = this.src;
+    if (role === 't' && this.card._sc.M.f) return v * 1.8 + 32;
+    return role === 'w' ? v / WIND[c.wind_unit] : v;
+  }
+
+  unit() { return { t: this.card._sc.M.f ? '°F' : '°C', h: '%', p: 'hPa', w: this.card._config.wind_unit, s: 'l/m²', r: 'mm/h' }[this.src.role]; }
+
+  num(v, n = { h: 0, p: 0, w: this.card._config.wind_unit === 'm/s' ? 1 : 0 }[this.src.role]) {
+    const m = n === undefined ? 1 : n;
+    return new Intl.NumberFormat(LOCALE[this.card._lang], { minimumFractionDigits: m, maximumFractionDigits: m, useGrouping: this.src.role !== 'p' }).format(v).replace(/^-(?=0([.,]0*)?$)/, '').replace('-', '−');
+  }
+
+  time(ms, o) { return new Intl.DateTimeFormat(LOCALE[this.card._lang], o).format(new Date(ms)); }
+
+  info(text) { const e = this.el.querySelector('.info'); e.textContent = text; e.hidden = !text; }
+
+  draw() {
+    const d = this.data;
+    if (!d || !this.el) return;
+    const L = this.L; const P = this.el.querySelector('.plot'); const svg = P.querySelector('svg');
+    const w = P.clientWidth; const h = P.clientHeight;
+    const pts = this.pts = d.pts.filter((p) => p.v !== null && p.v !== undefined).map((p) => ({ ...p, v: this.show(p.v), lo: d.band && p.lo !== null ? this.show(p.lo) : null, hi: d.band && p.hi !== null ? this.show(p.hi) : null }));
+    this.point(null);
+    const sum = this.el.querySelector('.sum'); const note = this.el.querySelector('.note');
+    if (!pts.length || w < 80) { svg.innerHTML = ''; sum.textContent = ''; note.textContent = ''; return; }
+    const all = pts.flatMap((p) => [p.v, p.lo, p.hi]).filter((x) => x !== null && x !== undefined);
+    if (!d.bars && d.now !== null && d.now !== undefined) all.push(this.show(d.now));
+    let lo = d.bars ? 0 : Math.min(...all); let hi = Math.max(...all);
+    if (!d.bars) { const min = { t: 4, h: 10, p: 6, w: 5, r: 1 }[this.src.role]; if (hi - lo < min) { const m = (hi + lo) / 2; lo = m - min / 2; hi = m + min / 2; } if (['h', 'w', 'r'].includes(this.src.role)) lo = Math.max(0, lo); }
+    if (d.bars) hi = Math.max(hi, 1);
+    const { ticks, step } = niceTicks(lo, hi, 4);
+    const y0 = ticks[0]; const y1 = this.src.role === 'h' ? Math.min(100, ticks[ticks.length - 1]) : ticks[ticks.length - 1];
+    const dec = step < 1 ? 1 : 0;
+    const lab = ticks.filter((t) => t <= y1).map((t) => [t, this.num(t, dec)]);
+    const left = 12 + Math.max(...lab.map((q) => q[1].length)) * 7; const right = w - 10; const top = 10; const bot = h - 24;
+    const from = d.bars ? d.pts[0].a : d.from; const to = d.bars ? d.pts[d.pts.length - 1].b : d.to;
+    const X = this.X = (t) => left + ((t - from) / (to - from)) * (right - left);
+    const Y = this.Y = (v) => bot - ((v - y0) / (y1 - y0)) * (bot - top);
+    const f = (x) => x.toFixed(1); const col = HCOL[this.src.role];
+    let s = lab.map(([t, x]) => `<line x1="${left}" x2="${right}" y1="${f(Y(t))}" y2="${f(Y(t))}" class="g"/><text x="${left - 6}" y="${f(Y(t) + 4)}" text-anchor="end">${x}</text>`).join('');
+    // Zeitachse
+    const D = d.R.d; let last = -99; let t = floorTo(from, D > 40 ? 'month' : 'day');
+    const o = D === 1 ? { hour: '2-digit', minute: '2-digit' } : D <= 7 ? { weekday: 'short' } : D < 40 ? { day: 'numeric', month: 'numeric' } : { month: 'short' };
+    while (t < to) {
+      const mid = d.bars && d.unit === (D > 40 ? 'month' : 'day') ? (nextOf(t, d.unit) - t) / 2 : 0;
+      const x = X(t + mid); const tx = this.time(t, o); const half = tx.length * 3.4;
+      if (t >= from && x - half > last + 10 && x + half < w) { s += `<line x1="${f(x)}" x2="${f(x)}" y1="${bot}" y2="${bot + 4}" class="g"/><text x="${f(x)}" y="${h - 6}" text-anchor="${x - half < 0 ? 'start' : 'middle'}">${tx}</text>`; last = x + half; }
+      if (D === 1) { const q = new Date(t); q.setHours(q.getHours() + 3); t = +q; } else t = nextOf(t, D > 40 ? 'month' : 'day');
+    }
+    if (d.bars) {
+      pts.forEach((p) => {
+        const a = X(p.a); const b = X(p.b); const bw = Math.min(24, Math.max(1.5, b - a - 2)); const x = (a + b) / 2 - bw / 2; const y = Y(p.v); const r = Math.min(4, bw / 2, bot - y);
+        p.x = (a + b) / 2;
+        if (p.v > 0.004) s += `<path class="b" d="M${f(x)} ${bot}V${f(y + r)}Q${f(x)} ${f(y)} ${f(x + r)} ${f(y)}H${f(x + bw - r)}Q${f(x + bw)} ${f(y)} ${f(x + bw)} ${f(y + r)}V${bot}Z" fill="${col}"/>`;
+      });
+    } else {
+      const seg = []; pts.forEach((p, i) => { p.x = Math.max(left, X((p.a + p.b) / 2)); if (!i || p.a - pts[i - 1].b > (p.b - p.a) * 1.5) seg.push([]); seg[seg.length - 1].push(p); });
+      if (d.band) seg.forEach((g) => { if (g.length > 1) s += `<path d="M${g.map((p) => `${f(p.x)} ${f(Y(p.hi === null ? p.v : p.hi))}`).join('L')}L${g.slice().reverse().map((p) => `${f(p.x)} ${f(Y(p.lo === null ? p.v : p.lo))}`).join('L')}Z" fill="${col}" opacity=".2"/>`; });
+      seg.forEach((g) => { s += `<path d="M${g.map((p) => `${f(p.x)} ${f(Y(p.v))}`).join('L')}${g.length === 1 ? 'h.1' : ''}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`; });
+      if (d.now !== null && d.now !== undefined) s += `<circle cx="${f(right)}" cy="${f(Y(this.show(d.now)))}" r="4" fill="${col}" class="dot"/>`;
+    }
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = `${s}<line class="cur" y1="${top}" y2="${bot}" visibility="hidden"/>`;
+    this.box = { left, right, w };
+    const cell = (k, v) => `<span><b>${v}</b> ${this.unit()}<small>${k}</small></span>`;
+    if (d.bars) {
+      const total = pts.reduce((a, p) => a + p.v, 0);
+      sum.innerHTML = cell(L.total, this.num(total)) + cell({ hour: L.maxHour, h3: L.max3h, day: L.maxDay, week: L.maxWeek, month: L.maxMonth }[d.unit], this.num(Math.max(...pts.map((p) => p.v))));
+    } else {
+      const wsum = pts.reduce((a, p) => a + (p.b - p.a), 0);
+      sum.innerHTML = cell(L.min, this.num(Math.min(...pts.map((p) => (p.lo === null ? p.v : p.lo))))) + cell(L.mean, this.num(pts.reduce((a, p) => a + p.v * (p.b - p.a), 0) / wsum)) + cell(L.max, this.num(Math.max(...pts.map((p) => (p.hi === null ? p.v : p.hi)))));
+    }
+    const start = d.first ? Math.max(d.first, from) : pts[0].a;
+    const late = start - from > Math.max(1.5 * (pts[0].b - pts[0].a), HOUR);
+    note.textContent = [d.band ? (this.src.role === 'w' && this.card._config.wind_gust ? L.bandGust : L.band) : '', late ? `${L.since} ${this.time(start, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''].filter(Boolean).join(' ');
+  }
+
+  hover(x) {
+    if (!this.pts || !this.pts.length) return;
+    let best = 0;
+    this.pts.forEach((p, i) => { if (Math.abs(p.x - x) < Math.abs(this.pts[best].x - x)) best = i; });
+    this.point(best);
+  }
+
+  point(i) {
+    this.at = i;
+    if (!this.el) return;
+    const tip = this.el.querySelector('.tip'); const cur = this.el.querySelector('.cur');
+    tip.hidden = i === null;
+    if (cur) cur.setAttribute('visibility', i === null ? 'hidden' : 'visible');
+    if (i === null) return;
+    const p = this.pts[i]; const d = this.data; const L = this.L;
+    const day = { weekday: 'short', day: 'numeric', month: 'short', ...(d.R.d > 200 ? { year: 'numeric' } : {}) }; const hm = { hour: '2-digit', minute: '2-digit' };
+    const when = { raw: () => this.time((p.a + p.b) / 2, { weekday: 'short', ...hm }), day: () => this.time(p.a, day), week: () => `${this.time(p.a, { day: 'numeric', month: 'short' })} – ${this.time(p.b - HOUR, { day: 'numeric', month: 'short' })}`, month: () => this.time(p.a, { month: 'long', year: 'numeric' }) }[d.unit]
+      || (() => `${this.time(p.a, day)}, ${this.time(p.a, hm)} – ${this.time(p.b, hm)}`);
+    tip.textContent = '';
+    const add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; tip.append(e); };
+    add('b', `${this.num(p.v)} ${this.unit()}`);
+    if (d.band && p.lo !== null && p.hi !== null) add('span', `${this.num(p.lo)} – ${this.num(p.hi)} ${this.unit()}`);
+    add('small', when());
+    cur.setAttribute('x1', p.x); cur.setAttribute('x2', p.x);
+    const tw = tip.offsetWidth;
+    tip.style.left = `${Math.max(0, Math.min(this.box.w - tw, p.x > this.box.w / 2 ? p.x - tw - 10 : p.x + 10))}px`;
+  }
+}
+
+const HIST_CSS = `
+.hist{border:0;padding:0;margin:auto;width:min(720px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;border-radius:16px;
+  background:var(--ha-card-background,var(--card-background-color,#1c1f24));color:var(--primary-text-color,#e8edf4);box-shadow:0 12px 48px rgba(0,0,0,.5);
+  font-family:var(--ha-font-family-body,Roboto,"Segoe UI",system-ui,sans-serif);line-height:1.3}
+.hist::backdrop{background:rgba(0,0,0,.6)}
+.hist .box{padding:16px 18px;box-sizing:border-box}
+.hist header{display:flex;align-items:center;justify-content:space-between;gap:12px}.hist h2{margin:0;font-size:20px;font-weight:500}
+.hist .x{width:40px;height:40px;margin:-6px -8px -6px 0;text-align:center;border-radius:50%;font-size:17px}
+.hist .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.hist .chips button{padding:7px 12px;border-radius:18px;border:1px solid var(--divider-color,#3a3f47);font-size:13px;white-space:nowrap}
+.hist .chips button[aria-pressed=true]{background:var(--primary-color,#2f8fd4);border-color:transparent;color:var(--text-primary-color,#fff);font-weight:500}
+.hist button:focus-visible{outline:2px solid var(--primary-color,#2f8fd4);outline-offset:2px;border-radius:18px}
+.hist .sum{display:flex;flex-wrap:wrap;gap:8px 28px;min-height:44px;font-size:14px}.hist .sum b{font-size:20px;font-weight:600}
+.hist .sum small{display:block;color:var(--secondary-text-color,#9aa4af);font-size:12px}
+.hist .plot{position:relative;height:clamp(180px,38dvh,300px);margin-top:10px;touch-action:pan-y;outline-offset:4px}
+.hist svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .2s}.hist .busy svg{opacity:.45}
+.hist text{fill:var(--secondary-text-color,#9aa4af);font-size:12px;font-variant-numeric:tabular-nums}
+.hist .g{stroke:var(--divider-color,#3a3f47);stroke-width:1}.hist .cur{stroke:var(--secondary-text-color,#9aa4af);stroke-width:1}
+.hist .dot{stroke:var(--ha-card-background,var(--card-background-color,#1c1f24));stroke-width:2}
+.hist .tip{position:absolute;top:0;padding:6px 10px;border-radius:8px;background:#0c1016;color:#fff;font-size:13px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.hist .tip>*{display:block}.hist .tip b{font-size:16px}.hist .tip small{opacity:.8}
+.hist .tip[hidden],.hist .info[hidden]{display:none}
+.hist .info{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--secondary-text-color,#9aa4af);font-size:14px;text-align:center}
+.hist .note{margin:8px 0 0;min-height:16px;font-size:12px;color:var(--secondary-text-color,#9aa4af)}
+.hist .more{margin-top:10px;font-size:14px;color:var(--primary-color,#5fb0ea);padding:6px 0}
+`;
+
 class OutdoorKlima extends HTMLElement {
   constructor() {
     super();
@@ -316,7 +757,8 @@ class OutdoorKlima extends HTMLElement {
     this._ser = {};
     this._hist = 'none';
     this._visible = true;
-    this._T = { t: 12, h: 60, r: 0, s: 0, w: 6, g: 8, d: 250 };
+    this._panel = new HistoryPanel(this);
+    this._T = { t: 12, h: 60, r: 0, s: 0, w: 6, g: 8, d: 250, n: 0 };
     this._calm = matchMedia('(prefers-reduced-motion: reduce)');
     this._tick = this._tick.bind(this);
     this._onVis = () => this._run();
@@ -391,7 +833,7 @@ class OutdoorKlima extends HTMLElement {
     if (!this._config) return;
     if (langNew) this._build();
     if (conn) this._stopFeeds();
-    if (langNew || conn || this._ids().some((id) => old.states[id] !== hass.states[id])) this._update();
+    if (langNew || conn || old.states['sun.sun'] !== hass.states['sun.sun'] || this._ids().some((id) => old.states[id] !== hass.states[id])) this._update();
     this._startFeeds();
   }
 
@@ -421,6 +863,7 @@ class OutdoorKlima extends HTMLElement {
 
   disconnectedCallback() {
     this._on = false;
+    this._panel.close();
     document.removeEventListener('visibilitychange', this._onVis);
     this._calm.removeEventListener('change', this._onVis);
     this._io.disconnect();
@@ -443,6 +886,39 @@ class OutdoorKlima extends HTMLElement {
     return this._config.weather && FROM_WEATHER.includes(role) ? { id: this._config.weather, w: true } : null;
   }
 
+  /**
+   * Taugt rain_rate als Wert pro Stunde? Netatmo meldet unter „Niederschlagsmenge“ nur
+   * die Menge des letzten Messintervalls (mm, state_class measurement). Gibt es daneben
+   * eine Regenmenge, rechnet die Karte lieber mit deren Zuwachs.
+   */
+  _rateOk() {
+    const c = this._config;
+    if (!c.rain_rate) return false;
+    const a = (this._hass.states[c.rain_rate] || {}).attributes || {};
+    return !(c.rain_total && a.state_class === 'measurement' && /^(mm|cm|in|l\/m²)$/i.test(a.unit_of_measurement || ''));
+  }
+
+  /** Sonne und Jahreszeit am Ort von Home Assistant, für jetzt und die letzten 24 Stunden. */
+  _sky(demo) {
+    const cfg = this._hass.config || {};
+    let lat = num(cfg.latitude); let lon = num(cfg.longitude); let ms = Date.now();
+    if (demo) { lat = 50; lon = 10; ms = Date.UTC(2026, Math.floor(demo.mo), 1 + (demo.mo % 1) * 30, demo.n ? 22 : 9); }
+    const known = lat !== null && lon !== null;
+    const out = { mo: seasonOf(ms, known ? lat : 50), sun: { e: 40, f: 0.5, q: 0.7 }, day: null };
+    if (known) {
+      out.sun = sunAt(ms, lat, lon);
+      out.day = Array.from({ length: 49 }, (_, i) => sunAt(ms - (48 - i) * HOUR / 2, lat, lon).e);
+      return out;
+    }
+    // Ohne Ort: Sonnen-Entität, sonst die Wetter-Entität.
+    const s = this._hass.states['sun.sun'];
+    const w = this._config.weather && this._hass.states[this._config.weather];
+    const e = s ? num((s.attributes || {}).elevation) : null;
+    if (e !== null) out.sun.e = e;
+    else if (s ? s.state === 'below_horizon' : w && w.state === 'clear-night') out.sun.e = -20;
+    return out;
+  }
+
   _read(role) {
     const q = this._src(role);
     const st = q && this._hass.states[q.id];
@@ -457,7 +933,7 @@ class OutdoorKlima extends HTMLElement {
       return;
     }
     if (!this._histTimer) {
-      this._histTimer = setInterval(() => this._loadHistory(), HISTORY_MS);
+      this._histTimer = setInterval(() => { this._loadHistory(); this._update(); }, HISTORY_MS);
       this._loadHistory();
     }
     const c = this._config;
@@ -542,8 +1018,13 @@ class OutdoorKlima extends HTMLElement {
     if (c.rain_total && c.rain_total_mode === 'counter') V.s = hist && V.s !== null ? riseOf(total, +mid, now) : null;
     else if (!c.rain_total && c.rain_rate && hist) { V.s = (meanOf(rate, +mid, now) || 0) * ((now - mid) / HOUR); V.ca.s = true; }
     // Pro Stunde: gemessen, Zuwachs der letzten Stunde oder Vorhersage.
-    if (!c.rain_rate) {
-      if (c.rain_total) V.r = hist ? riseOf(total, now - HOUR, now) : null;
+    const own = this._rateOk();
+    let soon = null;
+    if (!own) {
+      if (c.rain_total) {
+        V.r = hist ? riseOf(total, now - HOUR, now) : null;
+        soon = hist ? riseOf(total, now - HOUR / 2, now) * 2 : null;   // Szene: regnet es noch?
+      }
       else if (this._forecast && this._forecast.length) {
         const f = this._forecast.filter((x) => +new Date(x.datetime) <= now).pop() || this._forecast[0];
         const wst = this._hass.states[c.weather];
@@ -551,9 +1032,9 @@ class OutdoorKlima extends HTMLElement {
         V.ca.r = true;
       }
     }
-    V.anim = V.r || 0;
+    V.anim = (soon === null ? V.r : soon) || 0;
     if (wet === 'on') V.anim = Math.max(V.anim, 1);
-    if (wet === 'off' && !c.rain_rate) V.anim = 0;
+    if (wet === 'off' && !own) V.anim = 0;
     V.wet = wet;
     // 24 Stunden
     const at = (i) => now - (24 - i) * HOUR;
@@ -595,7 +1076,7 @@ class OutdoorKlima extends HTMLElement {
 
   _update() {
     if (!this._hass || !this._config || !this._el) return;
-    const V = this._collect();
+    const V = this._V = this._collect();
     const c = this._config;
     const lang = langOf(this._hass, c.language);
     const L = I18N[lang];
@@ -636,20 +1117,27 @@ class OutdoorKlima extends HTMLElement {
     T.w = V.w || 0;
     T.g = Math.max(T.w, V.g || 0);
     T.d = V.d === null ? 270 : V.d;
+    const sky = this._sky(c.demo ? V : null);
+    T.n = nightOf(sky.sun.e);
+    this._sc.M.sun = sky.sun;
+    this._sc.M.mo = sky.mo;
     this._sc.M.f = fahr;
     this._sc.M.h = V.h !== null;
     this._sc.M.d = V.d !== null;
-    Object.assign(this._sc.H, V.H);
+    Object.assign(this._sc.H, V.H, { e: sky.day });
     const none = !c.demo && !this._ids().length;
     const msg = none ? L.setup : this._view === 'day' && !V.H.t ? (this._hist === 'loading' ? L.loading : L.noHist) : '';
     this._el.msg.textContent = msg;
     this._el.msg.hidden = !msg;
+    this._place();
     if (this._calm.matches) this._still();
   }
 
   _build() {
     if (!this._config) return;
-    const L = I18N[langOf(this._hass, this._config.language)];
+    this._panel.close();
+    this._lang = langOf(this._hass, this._config.language);
+    const L = I18N[this._lang];
     this._sc = makeScenes({ card: [L.card[0], L.card[2], L.card[4], L.card[6]], ago24: L.ago24, ago12: L.ago12, now: L.now });
     const val = (role, inner, cls = '') => `<button type="button" class="v ${cls}" data-role="${role}">${inner}</button>`;
     const strip = (sum, unit) => `<div class="strip">${val('r', '<b data-v="r"></b><small data-v="ru"></small>')}${val('s', `<b data-v="${sum}"></b><small>${unit}</small>`)}${val('h', `<b data-v="h"></b><small>${L.hum}</small>`)}${val('w', `<b><span class="arr">${ARROW}</span><span data-v="w"></span></b><small data-v="wu"></small>`)}</div>`;
@@ -662,7 +1150,7 @@ class OutdoorKlima extends HTMLElement {
       day: `<div class="top"><div>${val('t', '<b data-v="t"></b>', 'dt')}${press}</div>${strip('s24', L.in24)}</div>`,
     };
     const fix = this._config.height ? `${Number(this._config.height)}px` : '';
-    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card><div class="stage"${fix ? ` style="height:${fix}"` : ''}>
+    this.shadowRoot.innerHTML = `<style>${CSS}${HIST_CSS}</style><ha-card><div class="stage"${fix ? ` style="height:${fix}"` : ''}>
       <canvas aria-hidden="true"></canvas>
       ${this._config.tap_switch ? `<button type="button" class="tap" aria-label="${L.next}"></button>` : ''}
       ${VIEWS.map((v) => `<div class="view ${v}">${html[v]}</div>`).join('')}
@@ -673,12 +1161,16 @@ class OutdoorKlima extends HTMLElement {
     this._ctx = this._el.cv.getContext('2d');
     this._w = 0;
     this.shadowRoot.querySelectorAll('.v').forEach((b) => b.addEventListener('click', () => {
-      const s = this._src(b.dataset.role) || (b.dataset.role === 'r' ? (this._config.rain_total || this._config.rain || this._config.weather) && { id: this._config.rain_total || this._config.rain || this._config.weather } : b.dataset.role === 's' && this._config.rain_rate ? { id: this._config.rain_rate } : null);
-      if (s && !this._config.demo) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: s.id }, bubbles: true, composed: true }));
+      const r = b.dataset.role; const c = this._config;
+      if (this._panel.open(r)) return;
+      const id = r === 'r' || r === 's' ? c.rain || c.weather : null;   // nur Regen ja/nein oder Vorhersage: kein Verlauf
+      if (id) this._moreInfo(id);
     }));
     if (q('.tap')) q('.tap').addEventListener('click', () => this._next());
     this._show();
   }
+
+  _moreInfo(entityId) { this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true })); }
 
   _show() {
     this._el.stage.dataset.view = this._view;
@@ -711,8 +1203,29 @@ class OutdoorKlima extends HTMLElement {
       this._w = w;
       this._h = h;
       this._sc.size(this._view, w, h);
+      this._place();
     }
     return true;
+  }
+
+  /** Größter Ring, der zwischen die vier Eckwerte und die Ränder passt. */
+  _place() {
+    if (this._view === 'day') { const e = this.shadowRoot.querySelector('.day .top'); this._sc.M.top = e.offsetTop + e.offsetHeight + 5; }
+    if (this._view !== 'ring' || !this._w) return;
+    const w = this._w; const h = this._h; const x = w / 2;
+    const box = [...this.shadowRoot.querySelectorAll('.ring .tl,.ring .tr,.ring .bl,.ring .br')]
+      .map((e) => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]);
+    let best = 0; let y = h / 2;
+    for (let i = 0; i <= h * 0.3; i += 1) {   // von der Mitte aus nach oben und unten suchen
+      const cy = h / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2);
+      const o = Math.min(x - 5, cy - 5, h - cy - 5,
+        ...box.map(([l, t, r, b]) => Math.hypot(Math.max(l - x, 0, x - r), Math.max(t - cy, 0, cy - b)) - 4));
+      if (o > best + 0.5) { best = o; y = cy; }
+    }
+    const r = Math.max(20, best / 1.2);   // außerhalb des Bildes: Striche und Windpfeil
+    this._sc.M.ring = { x, y, r };
+    this._el.stage.style.setProperty('--r', `${r.toFixed(1)}px`);
+    this._el.stage.style.setProperty('--cy', `${y.toFixed(1)}px`);
   }
 
   _draw(dt, snap) {
@@ -753,7 +1266,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:8p
 .stage[data-view=ring] .ring,.stage[data-view=window] .window,.stage[data-view=day] .day{display:block}
 .v b{display:block;font-weight:700;white-space:nowrap}.v small{display:block;font-size:clamp(10px,min(4.3cqh,3.6cqw),14px);white-space:nowrap}
 .ring .v{position:absolute}.ring .v b{font-size:clamp(16px,min(8cqh,6cqw),32px)}
-.ring .mid{left:50%;top:50%;transform:translate(-50%,-50%);font-weight:700;font-size:min(14cqh,9.5cqw);white-space:nowrap}
+.ring .mid{left:50%;top:var(--cy,50%);transform:translate(-50%,-56%);font-weight:700;font-size:calc(var(--r,80px)*.5);white-space:nowrap}
 .ring .tl{left:16px;top:12px}.ring .tr{right:16px;top:12px;text-align:right}
 .ring .bl{left:16px;bottom:12px;color:#8fd0f8}.ring .br{right:16px;bottom:12px;text-align:right;color:#ffd45c}
 .window .pane{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:300;font-size:min(30cqh,21cqw);line-height:1;letter-spacing:-.02em;white-space:nowrap}
@@ -765,13 +1278,15 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:8p
 .arr svg{display:block;width:.8em;height:.8em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .pr{white-space:nowrap;font-size:clamp(11px,min(4.8cqh,3.8cqw),19px)}.pr[hidden]{display:none!important}
 .tr3{display:inline-block;margin-left:4px;vertical-align:-.08em}.tr3[hidden]{display:none}.tr3 svg{display:block;width:.85em;height:.85em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.ring .pr{left:50%;top:calc(50% + min(8cqh,5.4cqw));transform:translateX(-50%);background:rgba(10,14,20,.38);padding:1px 8px;border-radius:12px}
+.ring .pr{left:50%;top:calc(var(--cy,50%) + var(--r,80px)*.28);font-size:clamp(11px,calc(var(--r,80px)*.17),24px);transform:translateX(-50%);background:rgba(10,14,20,.38);padding:1px 8px;border-radius:12px}
 .window .pr{position:absolute;left:50%;top:calc(40% + min(15cqh,10.5cqw));transform:translateX(-50%);font-size:clamp(12px,min(6cqh,4.6cqw),24px)}
 .day .top>div:first-child .v{display:block}.day .pr{margin-top:2px;font-size:clamp(10px,min(4.3cqh,3.6cqw),14px)}
 .msg{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:rgba(10,14,20,.78);padding:6px 12px;border-radius:8px;font-size:14px;pointer-events:none;white-space:nowrap}
 .msg[hidden]{display:none}
 .dots{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:7px;padding:6px 9px;border-radius:12px;background:rgba(10,14,20,.7);opacity:0;transition:opacity .3s;pointer-events:none}
 .dots.see{opacity:1}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}.dots i.on{background:#fff}
+@container (max-width:400px){.day .top{flex-direction:column;align-items:stretch;gap:3px}.strip{gap:4px}.strip small{font-size:clamp(9px,3.7cqw,14px)}.day .top>div:first-child{display:flex;align-items:baseline;justify-content:space-between}.day .pr{margin:0}}
+@container (max-width:235px){.strip{display:grid;grid-template-columns:auto auto;gap:2px 8px}.strip .v:nth-child(even){text-align:right}}
 @container (max-height:210px){.ring .v small[data-v=g]{display:none}}
 @media (prefers-reduced-motion:reduce){.arr,.dots{transition:none}}
 `;

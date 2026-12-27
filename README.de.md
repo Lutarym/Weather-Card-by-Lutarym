@@ -1,10 +1,12 @@
 # Outdoor Klima by Lutarym
 
-Version 1.2.0
+Version 1.3.0
 
 [English](README.md) · **Deutsch** · [Français](README.fr.md) · [日本語](README.ja.md)
 
 ![Bildschirmfoto der Karte](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-de.png)
+
+![Verlauf der Außentemperatur über ein Jahr](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/history-de.png)
 
 Lovelace Karte für Home Assistant. Sie zeigt Außentemperatur, Luftfeuchtigkeit, Luftdruck, Regen und Wind als animierte Szene.
 
@@ -13,20 +15,22 @@ Die Szene bewegt sich mit den Messwerten: Regen fällt dichter, das Wasser steig
 ## Funktionen
 
 - Drei Ansichten in einer Karte. Antippen der Szene wechselt die Ansicht, nach 60 Sekunden kommt die Hauptansicht zurück
-- Klimaring (`ring`, Hauptansicht): runde Szene, blauer Ring für die Feuchte, gelber Pfeil für die Windrichtung, Wasserstand für die Regenmenge
-- Blick durchs Fenster (`window`): Tropfen laufen über die Scheibe, sie beschlägt ab etwa 62 % Feuchte, bei Frost wachsen Eisblumen
+- Klimaring (`ring`, Hauptansicht): runde Szene, blauer Ring für die Luftfeuchtigkeit, gelber Pfeil für die Windrichtung, Wasserstand für die Regenmenge
+- Blick durchs Fenster (`window`): Tropfen laufen über die Scheibe, sie beschlägt ab etwa 62 % Luftfeuchtigkeit, bei Frost wachsen Eisblumen
 - Tageslandschaft (`day`): die letzten 24 Stunden, mit einem Hügel für die Temperatur, Balken für den Regen je Stunde, einer gepunkteten Linie für den Luftdruck und Pfeilen für den Wind
 - Luftdruck mit Tendenz über 3 Stunden: Ab 1 hPa Änderung zeigt der Pfeil nach oben oder unten
 - Regenmenge in l/m² und Niederschlag in mm/h (1 mm Regen ist 1 Liter pro Quadratmeter)
 - Regenmesser und Windmesser sind optional. Eine Wetter-Entität kann fehlende Sensoren ersetzen
-- Antippen eines Werts öffnet die Details der Entität
+- Antippen eines Werts öffnet seinen Verlauf: 24 Stunden, 3 Tage, 7 Tage, 1 Monat, 3 Monate, 6 Monate oder 1 Jahr
+- Tag, Dämmerung und Nacht folgen dem echten Sonnenstand am Ort, der in Home Assistant eingestellt ist. Im Winter steht die Sonne tiefer als im Sommer
+- Die Landschaft passt zum Monat: kahle Bäume im Winter, frisches Grün im Frühling, buntes Laub im Herbst
 - Visueller Editor, Demomodus, Englisch, Deutsch, Französisch und Japanisch
 - Keine fremden Bibliotheken, keine Internetverbindung nötig. Außerhalb des sichtbaren Bereichs pausiert die Animation, bei der Systemeinstellung „Bewegung reduzieren“ steht sie still
 
 ## Voraussetzungen
 
 - Home Assistant 2024.11.0 oder neuer
-- Sensoren für Temperatur, Feuchte, Regen und Wind oder eine Wetter-Entität
+- Sensoren für Temperatur, Luftfeuchtigkeit, Regen und Wind oder eine Wetter-Entität
 - Für die Tageslandschaft: Der Recorder muss die Sensoren aufzeichnen
 
 ## Installation
@@ -79,7 +83,7 @@ weather: weather.home
 | `temperature` |  | Außentemperatur |
 | `humidity` |  | Luftfeuchtigkeit |
 | `pressure` |  | Luftdruck, Anzeige in hPa. Die Karte zeigt den Wert des Sensors und rechnet ihn nicht auf Meereshöhe um |
-| `weather` |  | Wetter-Entität. Ersetzt fehlende Sensoren für Temperatur, Feuchte, Luftdruck und Wind |
+| `weather` |  | Wetter-Entität. Ersetzt fehlende Sensoren für Temperatur, Luftfeuchtigkeit, Luftdruck und Wind |
 | `rain` |  | Regensensor, der nur ja oder nein meldet (`binary_sensor`) |
 | `rain_total` |  | Regenmenge in mm oder l/m² |
 | `rain_total_mode` | `day` | `day`: Menge seit Mitternacht. `counter`: fortlaufender Zähler, die Karte rechnet die heutige Menge aus |
@@ -99,6 +103,9 @@ weather: weather.home
 - **Pro Stunde:** `rain_rate`. Fehlt er, der Zuwachs von `rain_total` in der letzten Stunde. Fehlen beide, die stündliche Vorhersage von `weather`, gekennzeichnet mit „ca.“
 - **Heute:** `rain_total`. Fehlt er, aus `rain_rate` seit Mitternacht berechnet, gekennzeichnet mit „ca.“. Fehlen beide, steht dort „–“
 - **Tageslandschaft:** zeigt die Summe der letzten 24 Stunden, nicht die Menge seit Mitternacht
+- **Szene:** Gibt es nur `rain_total`, richtet sich der Regen im Bild nach den letzten 30 Minuten und hört damit früher auf als der Stundenwert
+- **Verlauf:** bis 24 Stunden aus dem Recorder, darüber aus der Langzeitstatistik. Diese gibt es nur für Sensoren mit `state_class` und erst ab dem Tag, an dem Home Assistant sie aufzeichnet. Andere Sensoren und die Wetter-Entität zeigen, was der Recorder noch enthält (ab Werk 10 Tage)
+- **Netatmo:** Für `rain_total` „Niederschlagsmenge heute“ wählen und `rain_rate` leer lassen. Der Sensor „Niederschlagsmenge“ meldet nur das letzte Messintervall und ist kein Wert pro Stunde. Der Sensor für die letzte Stunde passt zu `rain_rate`, ist in Home Assistant aber ab Werk deaktiviert
 
 ## Lizenz
 

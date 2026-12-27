@@ -4,6 +4,18 @@
 
 ## English
 
+### v1.3.0
+
+- New: tapping a value opens its history, from 24 hours to 1 year
+- New: day, dusk, night and the height of the sun follow the real position of the sun
+- New: the landscape follows the month
+- Changed: the climate ring uses the space between the corner values, at any card size. The compass points now sit in the scale
+- Fix: values no longer run out of narrow cards
+
+### v1.2.1
+
+- Fix: a sensor that only reports the latest measuring interval (Netatmo “Precipitation”) is no longer shown as mm/h when a rain amount is set. Rain in the scene follows the last 30 minutes
+
 ### v1.2.0
 
 - New: air pressure with tendency over 3 hours in all views, option `pressure`
@@ -19,6 +31,19 @@
 - First version with climate ring, through the window and day landscape
 
 ## Deutsch
+
+### v1.3.0
+
+- Neu: Antippen eines Werts öffnet seinen Verlauf, von 24 Stunden bis 1 Jahr
+- Neu: Tag, Dämmerung, Nacht und Sonnenhöhe folgen dem echten Sonnenstand
+- Neu: Die Landschaft passt zum Monat
+- Geändert: Der Klimaring nutzt in jeder Kartengröße den Platz zwischen den Eckwerten. Die Himmelsrichtungen stehen jetzt in der Skala
+- Geändert: „Luftfeuchtigkeit“ statt der bisherigen Kurzform
+- Behoben: Werte ragen nicht mehr aus schmalen Karten heraus
+
+### v1.2.1
+
+- Behoben: Ein Sensor, der nur das letzte Messintervall meldet (Netatmo „Niederschlagsmenge“), erscheint nicht mehr als mm/h, wenn eine Regenmenge eingestellt ist. Der Regen im Bild folgt den letzten 30 Minuten
 
 ### v1.2.0
 
@@ -36,6 +61,18 @@
 
 ## Français
 
+### v1.3.0
+
+- Nouveau : toucher une valeur ouvre son historique, de 24 heures à 1 an
+- Nouveau : le jour, le crépuscule, la nuit et la hauteur du soleil suivent sa position réelle
+- Nouveau : le paysage suit le mois
+- Modifié : l’anneau climatique occupe l’espace entre les valeurs des coins, quelle que soit la taille de la carte. Les points cardinaux sont désormais dans l’échelle
+- Correction : les valeurs ne débordent plus des cartes étroites
+
+### v1.2.1
+
+- Correction : un capteur qui n’indique que le dernier intervalle de mesure (Netatmo « Precipitation ») n’est plus affiché en mm/h si une quantité de pluie est définie. La pluie à l’image suit les 30 dernières minutes
+
 ### v1.2.0
 
 - Nouveau : pression atmosphérique avec tendance sur 3 heures dans toutes les vues, option `pressure`
@@ -51,6 +88,18 @@
 - Première version avec anneau climatique, vue à travers la vitre et paysage du jour
 
 ## 日本語
+
+### v1.3.0
+
+- 新機能:値をタップすると24時間から1年までの履歴が開きます
+- 新機能:昼、薄明、夜、太陽の高さが実際の太陽の位置に従います
+- 新機能:風景が月に合わせて変わります
+- 変更:気候リングがカードの大きさに合わせて四隅の値の間を広く使います。方位は目盛りの中に表示します
+- 修正:幅の狭いカードで値がはみ出さないようにしました
+
+### v1.2.1
+
+- 修正:雨量を設定している場合、直近の測定間隔だけを示すセンサー(Netatmo の Precipitation)を mm/h として表示しないようにしました。画面の雨は直近30分に合わせます
 
 ### v1.2.0
 
