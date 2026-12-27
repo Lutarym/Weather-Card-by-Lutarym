@@ -1,0 +1,105 @@
+# Outdoor Klima by Lutarym
+
+Version 1.2.0
+
+[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **日本語**
+
+![カードのスクリーンショット](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-ja.png)
+
+外気温、湿度、気圧、雨、風をアニメーションで表示する Home Assistant 用の Lovelace カードです。
+
+表示は測定値に合わせて動きます。雨が強くなり、水位が上がり、木や雨粒が風で傾きます。
+
+## 機能
+
+- 1枚のカードに3つの表示。タップで切り替わり、60秒後にメイン表示へ戻ります
+- 気候リング(`ring`、メイン表示):丸い風景、湿度を示す青いリング、風向を示す黄色い矢印、雨量を示す水位
+- 窓ごしの眺め(`window`):雨粒が窓を流れ、湿度約62 %から曇り、氷点下では霜の模様が現れます
+- 一日の風景(`day`):過去24時間。気温は丘、1時間ごとの雨は棒、気圧は点線、風は矢印で表示します
+- 気圧と3時間の変化傾向。1 hPa 以上変化すると矢印が上または下を向きます
+- 雨量は L/m²、降水量は mm/h(雨1 mm は1平方メートルあたり1リットル)
+- 雨量計と風速計は任意です。センサーがない場合は天気エンティティで代用できます
+- 値をタップするとエンティティの詳細が開きます
+- ビジュアルエディター、デモモード、英語、ドイツ語、フランス語、日本語
+- 外部ライブラリもインターネット接続も不要です。画面外ではアニメーションが一時停止し、システム設定「視差効果を減らす」では静止します
+
+## 動作要件
+
+- Home Assistant 2024.11.0 以降
+- 気温、湿度、雨、風のセンサー、または天気エンティティ
+- 一日の風景には、センサーがレコーダーに記録されている必要があります
+
+## インストール
+
+### HACS
+
+1. HACS を開き、三点メニューからカスタムリポジトリを選択
+2. リポジトリ:`https://github.com/Lutarym/Outdoor-Klima-by-Lutarym`、カテゴリ:**Dashboard**
+3. カードを検索してダウンロード
+4. キャッシュを使わずにブラウザーを再読み込み
+
+### 手動
+
+1. フォルダー `dist` の `outdoor-klima-by-lutarym.js` を用意
+2. `<config>/www/` にコピー
+3. 設定、ダッシュボード、三点メニュー、リソース、リソースを追加
+4. URL `/local/outdoor-klima-by-lutarym.js`、タイプ **JavaScript モジュール**
+
+## 設定
+
+ビジュアルエディターを使うのが最も簡単です。
+
+### YAML の例
+
+```yaml
+type: custom:outdoor-klima-by-lutarym
+view: ring
+temperature: sensor.outdoor_temperature
+humidity: sensor.outdoor_humidity
+pressure: sensor.air_pressure
+rain_total: sensor.rain_today
+rain_rate: sensor.rain_rate
+wind_speed: sensor.wind_speed
+wind_gust: sensor.wind_gust
+wind_direction: sensor.wind_direction
+```
+
+### 天気エンティティのみの場合
+
+```yaml
+type: custom:outdoor-klima-by-lutarym
+weather: weather.home
+```
+
+### オプション
+
+| オプション | 既定値 | 説明 |
+|---|---|---|
+| `view` | `ring` | メイン表示:`ring`、`window`、`day` |
+| `temperature` |  | 外気温 |
+| `humidity` |  | 湿度 |
+| `pressure` |  | 気圧(hPa で表示)。センサーの値をそのまま表示し、海面気圧への換算は行いません |
+| `weather` |  | 天気エンティティ。気温、湿度、気圧、風のセンサーがない場合に代わりに使います |
+| `rain` |  | 雨の有無だけを知らせる雨センサー(`binary_sensor`) |
+| `rain_total` |  | 雨量(mm または L/m²) |
+| `rain_total_mode` | `day` | `day`:午前0時からの雨量。`counter`:累積カウンター。今日の雨量はカードが計算します |
+| `rain_rate` |  | 1時間あたりの降水量 |
+| `wind_speed` |  | 風速 |
+| `wind_gust` |  | 突風 |
+| `wind_direction` |  | 風向。度数または方位(例:`SW`) |
+| `wind_unit` | `km/h` | 表示単位:`km/h`、`m/s`、`kn`、`mph` |
+| `language` | `auto` | `auto`、`en`、`de`、`fr`、`ja` |
+| `tap_switch` | `true` | タップで表示を切り替え |
+| `return_after` | `60` | メイン表示に戻るまでの秒数、0 = 戻らない |
+| `height` | 自動 | 固定の高さ(ピクセル) |
+| `demo` | `false` | センサーなしで切り替わるサンプル天気 |
+
+### 雨の値の求め方
+
+- **1時間あたり:** `rain_rate`。ない場合は直近1時間の `rain_total` の増加分。どちらもない場合は `weather` の1時間ごとの予報で、「約」を付けて表示します
+- **今日:** `rain_total`。ない場合は午前0時からの `rain_rate` から計算し、「約」を付けて表示します。どちらもない場合は「–」です
+- **一日の風景:** 午前0時からの雨量ではなく、過去24時間の合計を表示します
+
+## ライセンス
+
+GNU General Public License v3.0。[LICENSE](LICENSE) を参照してください。

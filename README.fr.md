@@ -1,0 +1,105 @@
+# Outdoor Klima by Lutarym
+
+Version 1.2.0
+
+[English](README.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
+
+![Capture d’écran de la carte](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-fr.png)
+
+Carte Lovelace pour Home Assistant qui affiche la température extérieure, l’humidité, la pression, la pluie et le vent sous forme de scène animée.
+
+La scène suit les valeurs mesurées : la pluie s’intensifie, l’eau monte, les arbres et les gouttes penchent avec le vent.
+
+## Fonctions
+
+- Trois vues dans une seule carte. Toucher la scène change de vue, la vue principale revient après 60 secondes
+- Anneau climatique (`ring`, vue principale) : scène ronde, anneau bleu pour l’humidité, flèche jaune pour la direction du vent, niveau d’eau pour la quantité de pluie
+- À travers la vitre (`window`) : les gouttes coulent sur la vitre, elle s’embue à partir d’environ 62 % d’humidité, du givre apparaît en cas de gel
+- Paysage du jour (`day`) : les dernières 24 heures, avec une colline pour la température, des barres pour la pluie par heure, une ligne pointillée pour la pression et des flèches pour le vent
+- Pression atmosphérique avec tendance sur 3 heures : la flèche monte ou descend à partir d’une variation de 1 hPa
+- Quantité de pluie en l/m² et précipitations en mm/h (1 mm de pluie correspond à 1 litre par mètre carré)
+- Pluviomètre et anémomètre facultatifs. Une entité météo peut remplacer les capteurs manquants
+- Toucher une valeur ouvre les détails de son entité
+- Éditeur visuel, mode démo, anglais, allemand, français et japonais
+- Aucune bibliothèque tierce, aucune connexion internet nécessaire. L’animation se met en pause hors de l’écran et reste fixe avec le réglage système « réduire les animations »
+
+## Prérequis
+
+- Home Assistant 2024.11.0 ou plus récent
+- Des capteurs de température, d’humidité, de pluie et de vent, ou une entité météo
+- Pour le paysage du jour : les capteurs doivent être enregistrés par le recorder
+
+## Installation
+
+### HACS
+
+1. Ouvrir HACS, menu à trois points, Dépôts personnalisés
+2. Dépôt : `https://github.com/Lutarym/Outdoor-Klima-by-Lutarym`, catégorie : **Dashboard**
+3. Rechercher la carte et la télécharger
+4. Recharger le navigateur sans cache
+
+### Manuelle
+
+1. Prendre `outdoor-klima-by-lutarym.js` dans le dossier `dist`
+2. Le copier dans `<config>/www/`
+3. Paramètres, Tableaux de bord, menu à trois points, Ressources, Ajouter une ressource
+4. URL `/local/outdoor-klima-by-lutarym.js`, type **Module JavaScript**
+
+## Configuration
+
+Le plus simple est d’utiliser l’éditeur visuel.
+
+### Exemple en YAML
+
+```yaml
+type: custom:outdoor-klima-by-lutarym
+view: ring
+temperature: sensor.outdoor_temperature
+humidity: sensor.outdoor_humidity
+pressure: sensor.air_pressure
+rain_total: sensor.rain_today
+rain_rate: sensor.rain_rate
+wind_speed: sensor.wind_speed
+wind_gust: sensor.wind_gust
+wind_direction: sensor.wind_direction
+```
+
+### Avec une entité météo seulement
+
+```yaml
+type: custom:outdoor-klima-by-lutarym
+weather: weather.home
+```
+
+### Options
+
+| Option | Défaut | Signification |
+|---|---|---|
+| `view` | `ring` | Vue principale : `ring`, `window` ou `day` |
+| `temperature` |  | Température extérieure |
+| `humidity` |  | Humidité |
+| `pressure` |  | Pression atmosphérique, affichée en hPa. La carte montre la valeur du capteur sans la convertir au niveau de la mer |
+| `weather` |  | Entité météo. Remplace les capteurs manquants pour la température, l’humidité, la pression et le vent |
+| `rain` |  | Détecteur de pluie qui indique seulement oui ou non (`binary_sensor`) |
+| `rain_total` |  | Quantité de pluie en mm ou l/m² |
+| `rain_total_mode` | `day` | `day` : quantité depuis minuit. `counter` : compteur continu, la carte calcule la quantité du jour |
+| `rain_rate` |  | Précipitations par heure |
+| `wind_speed` |  | Vitesse du vent |
+| `wind_gust` |  | Rafales |
+| `wind_direction` |  | Direction du vent en degrés ou en point cardinal (par exemple `SW`) |
+| `wind_unit` | `km/h` | Unité affichée : `km/h`, `m/s`, `kn` ou `mph` |
+| `language` | `auto` | `auto`, `en`, `de`, `fr` ou `ja` |
+| `tap_switch` | `true` | Toucher change de vue |
+| `return_after` | `60` | Secondes avant le retour à la vue principale, 0 = jamais |
+| `height` | automatique | Hauteur fixe en pixels |
+| `demo` | `false` | Météo d’exemple changeante, sans capteurs |
+
+### Origine des valeurs de pluie
+
+- **Par heure :** `rain_rate`. À défaut, l’augmentation de `rain_total` pendant la dernière heure. Sans les deux, la prévision horaire de `weather`, signalée par « env. »
+- **Aujourd’hui :** `rain_total`. À défaut, calcul à partir de `rain_rate` depuis minuit, signalé par « env. ». Sans les deux, « – » s’affiche
+- **Paysage du jour :** affiche la somme des dernières 24 heures, pas la quantité depuis minuit
+
+## Licence
+
+GNU General Public License v3.0, voir [LICENSE](LICENSE).

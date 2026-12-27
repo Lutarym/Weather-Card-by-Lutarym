@@ -1,0 +1,105 @@
+# Outdoor Klima by Lutarym
+
+Version 1.2.0
+
+**English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
+
+![Screenshot of the card](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-en.png)
+
+Lovelace card for Home Assistant that shows outdoor temperature, humidity, air pressure, rain and wind as an animated scene.
+
+The scene moves with the measured values: rain falls harder, the water rises, trees and drops lean with the wind.
+
+## Features
+
+- Three views in one card. Tapping the scene switches the view, after 60 seconds the main view comes back
+- Climate ring (`ring`, main view): round scene, blue ring for humidity, yellow arrow for the wind direction, water level for the rain amount
+- Through the window (`window`): drops run down the pane, it mists up from about 62 % humidity, frost patterns grow below freezing
+- Day landscape (`day`): the past 24 hours, with a hill for the temperature, bars for the rain per hour, a dotted line for the air pressure and arrows for the wind
+- Air pressure with its tendency over 3 hours: the arrow points up or down from a change of 1 hPa
+- Rain amount in l/m² and precipitation in mm/h (1 mm of rain is 1 litre per square metre)
+- Rain gauge and wind gauge are optional. A weather entity can stand in for missing sensors
+- Tapping a value opens the details of its entity
+- Visual editor, demo mode, English, German, French and Japanese
+- No third-party libraries and no internet connection needed. The animation pauses out of view and stands still with the system setting “reduce motion”
+
+## Requirements
+
+- Home Assistant 2024.11.0 or newer
+- Sensors for temperature, humidity, rain and wind, or a weather entity
+- For the day landscape: the sensors must be recorded by the recorder
+
+## Installation
+
+### HACS
+
+1. Open HACS, three-dot menu, Custom repositories
+2. Repository: `https://github.com/Lutarym/Outdoor-Klima-by-Lutarym`, category: **Dashboard**
+3. Search for the card and download it
+4. Reload the browser without cache
+
+### Manual
+
+1. Take `outdoor-klima-by-lutarym.js` from the folder `dist`
+2. Copy it to `<config>/www/`
+3. Settings, Dashboards, three-dot menu, Resources, Add resource
+4. URL `/local/outdoor-klima-by-lutarym.js`, type **JavaScript module**
+
+## Configuration
+
+The easiest way is the visual editor.
+
+### Example in YAML
+
+```yaml
+type: custom:outdoor-klima-by-lutarym
+view: ring
+temperature: sensor.outdoor_temperature
+humidity: sensor.outdoor_humidity
+pressure: sensor.air_pressure
+rain_total: sensor.rain_today
+rain_rate: sensor.rain_rate
+wind_speed: sensor.wind_speed
+wind_gust: sensor.wind_gust
+wind_direction: sensor.wind_direction
+```
+
+### With a weather entity only
+
+```yaml
+type: custom:outdoor-klima-by-lutarym
+weather: weather.home
+```
+
+### Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `view` | `ring` | Main view: `ring`, `window` or `day` |
+| `temperature` |  | Outdoor temperature |
+| `humidity` |  | Humidity |
+| `pressure` |  | Air pressure, shown in hPa. The card shows the value of the sensor and does not convert it to sea level |
+| `weather` |  | Weather entity. Stands in for missing sensors for temperature, humidity, air pressure and wind |
+| `rain` |  | Rain sensor that only reports yes or no (`binary_sensor`) |
+| `rain_total` |  | Rain amount in mm or l/m² |
+| `rain_total_mode` | `day` | `day`: amount since midnight. `counter`: running counter, the card works out the amount for today |
+| `rain_rate` |  | Precipitation per hour |
+| `wind_speed` |  | Wind speed |
+| `wind_gust` |  | Gusts |
+| `wind_direction` |  | Wind direction in degrees or as a compass point (for example `SW`) |
+| `wind_unit` | `km/h` | Unit shown: `km/h`, `m/s`, `kn` or `mph` |
+| `language` | `auto` | `auto`, `en`, `de`, `fr` or `ja` |
+| `tap_switch` | `true` | Tapping switches the view |
+| `return_after` | `60` | Seconds until the main view returns, 0 = never |
+| `height` | automatic | Fixed height in pixels |
+| `demo` | `false` | Changing sample weather, without sensors |
+
+### Where the rain values come from
+
+- **Per hour:** `rain_rate`. Without it, the increase of `rain_total` in the last hour. Without both, the hourly forecast of `weather`, marked with “~”
+- **Today:** `rain_total`. Without it, calculated from `rain_rate` since midnight, marked with “~”. Without both, “–” is shown
+- **Day landscape:** shows the sum of the past 24 hours, not the amount since midnight
+
+## License
+
+GNU General Public License v3.0, see [LICENSE](LICENSE).

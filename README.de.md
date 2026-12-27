@@ -1,0 +1,105 @@
+# Outdoor Klima by Lutarym
+
+Version 1.2.0
+
+[English](README.md) · **Deutsch** · [Français](README.fr.md) · [日本語](README.ja.md)
+
+![Bildschirmfoto der Karte](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-de.png)
+
+Lovelace Karte für Home Assistant. Sie zeigt Außentemperatur, Luftfeuchtigkeit, Luftdruck, Regen und Wind als animierte Szene.
+
+Die Szene bewegt sich mit den Messwerten: Regen fällt dichter, das Wasser steigt, Bäume und Tropfen neigen sich im Wind.
+
+## Funktionen
+
+- Drei Ansichten in einer Karte. Antippen der Szene wechselt die Ansicht, nach 60 Sekunden kommt die Hauptansicht zurück
+- Klimaring (`ring`, Hauptansicht): runde Szene, blauer Ring für die Feuchte, gelber Pfeil für die Windrichtung, Wasserstand für die Regenmenge
+- Blick durchs Fenster (`window`): Tropfen laufen über die Scheibe, sie beschlägt ab etwa 62 % Feuchte, bei Frost wachsen Eisblumen
+- Tageslandschaft (`day`): die letzten 24 Stunden, mit einem Hügel für die Temperatur, Balken für den Regen je Stunde, einer gepunkteten Linie für den Luftdruck und Pfeilen für den Wind
+- Luftdruck mit Tendenz über 3 Stunden: Ab 1 hPa Änderung zeigt der Pfeil nach oben oder unten
+- Regenmenge in l/m² und Niederschlag in mm/h (1 mm Regen ist 1 Liter pro Quadratmeter)
+- Regenmesser und Windmesser sind optional. Eine Wetter-Entität kann fehlende Sensoren ersetzen
+- Antippen eines Werts öffnet die Details der Entität
+- Visueller Editor, Demomodus, Englisch, Deutsch, Französisch und Japanisch
+- Keine fremden Bibliotheken, keine Internetverbindung nötig. Außerhalb des sichtbaren Bereichs pausiert die Animation, bei der Systemeinstellung „Bewegung reduzieren“ steht sie still
+
+## Voraussetzungen
+
+- Home Assistant 2024.11.0 oder neuer
+- Sensoren für Temperatur, Feuchte, Regen und Wind oder eine Wetter-Entität
+- Für die Tageslandschaft: Der Recorder muss die Sensoren aufzeichnen
+
+## Installation
+
+### HACS
+
+1. HACS öffnen, Menü mit den drei Punkten, Benutzerdefinierte Repositories
+2. Repository: `https://github.com/Lutarym/Outdoor-Klima-by-Lutarym`, Kategorie: **Dashboard**
+3. Nach der Karte suchen und herunterladen
+4. Browser ohne Cache neu laden
+
+### Manuell
+
+1. `outdoor-klima-by-lutarym.js` aus dem Ordner `dist` nehmen
+2. Nach `<config>/www/` kopieren
+3. Einstellungen, Dashboards, Menü mit den drei Punkten, Ressourcen, Ressource hinzufügen
+4. URL `/local/outdoor-klima-by-lutarym.js`, Typ **JavaScript-Modul**
+
+## Konfiguration
+
+Am einfachsten über den visuellen Editor.
+
+### Beispiel in YAML
+
+```yaml
+type: custom:outdoor-klima-by-lutarym
+view: ring
+temperature: sensor.outdoor_temperature
+humidity: sensor.outdoor_humidity
+pressure: sensor.air_pressure
+rain_total: sensor.rain_today
+rain_rate: sensor.rain_rate
+wind_speed: sensor.wind_speed
+wind_gust: sensor.wind_gust
+wind_direction: sensor.wind_direction
+```
+
+### Nur mit einer Wetter-Entität
+
+```yaml
+type: custom:outdoor-klima-by-lutarym
+weather: weather.home
+```
+
+### Optionen
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| `view` | `ring` | Hauptansicht: `ring`, `window` oder `day` |
+| `temperature` |  | Außentemperatur |
+| `humidity` |  | Luftfeuchtigkeit |
+| `pressure` |  | Luftdruck, Anzeige in hPa. Die Karte zeigt den Wert des Sensors und rechnet ihn nicht auf Meereshöhe um |
+| `weather` |  | Wetter-Entität. Ersetzt fehlende Sensoren für Temperatur, Feuchte, Luftdruck und Wind |
+| `rain` |  | Regensensor, der nur ja oder nein meldet (`binary_sensor`) |
+| `rain_total` |  | Regenmenge in mm oder l/m² |
+| `rain_total_mode` | `day` | `day`: Menge seit Mitternacht. `counter`: fortlaufender Zähler, die Karte rechnet die heutige Menge aus |
+| `rain_rate` |  | Niederschlag pro Stunde |
+| `wind_speed` |  | Windgeschwindigkeit |
+| `wind_gust` |  | Böen |
+| `wind_direction` |  | Windrichtung in Grad oder als Himmelsrichtung (zum Beispiel `SW`) |
+| `wind_unit` | `km/h` | Einheit der Anzeige: `km/h`, `m/s`, `kn` oder `mph` |
+| `language` | `auto` | `auto`, `en`, `de`, `fr` oder `ja` |
+| `tap_switch` | `true` | Antippen wechselt die Ansicht |
+| `return_after` | `60` | Sekunden bis zur Rückkehr zur Hauptansicht, 0 = nie |
+| `height` | automatisch | Feste Höhe in Pixel |
+| `demo` | `false` | Wechselndes Beispielwetter, ohne Sensoren |
+
+### Woher die Regenwerte kommen
+
+- **Pro Stunde:** `rain_rate`. Fehlt er, der Zuwachs von `rain_total` in der letzten Stunde. Fehlen beide, die stündliche Vorhersage von `weather`, gekennzeichnet mit „ca.“
+- **Heute:** `rain_total`. Fehlt er, aus `rain_rate` seit Mitternacht berechnet, gekennzeichnet mit „ca.“. Fehlen beide, steht dort „–“
+- **Tageslandschaft:** zeigt die Summe der letzten 24 Stunden, nicht die Menge seit Mitternacht
+
+## Lizenz
+
+GNU General Public License v3.0, siehe [LICENSE](LICENSE).
