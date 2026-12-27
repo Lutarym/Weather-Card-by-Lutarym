@@ -1,6 +1,6 @@
 /**
- * outdoor-klima-by-lutarym.js
- * Version 1.3.0
+ * weather-card-by-lutarym.js
+ * Version 1.4.0
  * Lovelace Custom Card für Home Assistant: Außenklima als animierte Szene.
  *
  * Ansichten: ring (Klimaring, Standard), window (Blick durchs Fenster),
@@ -10,8 +10,9 @@
  * Lizenz: GPL-3.0
  */
 (() => {
-const VERSION = '1.3.0';
-const TAG = 'outdoor-klima-by-lutarym';
+const VERSION = '1.4.0';
+const TAG = 'weather-card-by-lutarym';
+const OLD_TAG = 'outdoor-klima-by-lutarym';
 const VIEWS = ['ring', 'window', 'day'];
 const HOUR = 3600e3;
 const HISTORY_MS = 10 * 60e3;
@@ -750,7 +751,7 @@ const HIST_CSS = `
 .hist .more{margin-top:10px;font-size:14px;color:var(--primary-color,#5fb0ea);padding:6px 0}
 `;
 
-class OutdoorKlima extends HTMLElement {
+class WeatherCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
@@ -1291,11 +1292,13 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:8p
 @media (prefers-reduced-motion:reduce){.arr,.dots{transition:none}}
 `;
 
-if (!customElements.get(TAG)) customElements.define(TAG, OutdoorKlima);
+if (!customElements.get(TAG)) customElements.define(TAG, WeatherCard);
+// Bis 1.3.0 hieß die Karte anders. Dashboards mit dem alten Typ laufen weiter.
+if (!customElements.get(OLD_TAG)) customElements.define(OLD_TAG, class extends WeatherCard {});
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === TAG)) {
-  window.customCards.push({ type: TAG, name: 'Outdoor Klima by Lutarym', preview: true,
+  window.customCards.push({ type: TAG, name: 'Weather Card by Lutarym', preview: true,
     description: 'Outdoor temperature, humidity, rain and wind as an animated scene: climate ring, through the window or day landscape.' });
 }
-console.info(`%c Outdoor Klima by Lutarym %c v${VERSION} `, 'background:#62bdf5;color:#0B1017;font-weight:700', 'background:#131A24;color:#E8EDF4');
+console.info(`%c Weather Card by Lutarym %c v${VERSION} `, 'background:#62bdf5;color:#0B1017;font-weight:700', 'background:#131A24;color:#E8EDF4');
 })();

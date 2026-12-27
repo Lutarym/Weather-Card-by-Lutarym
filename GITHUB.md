@@ -10,7 +10,7 @@ Enter on https://github.com/new:
 
 | Field | Value |
 |---|---|
-| Repository name | `Outdoor-Klima-by-Lutarym` |
+| Repository name | `Weather-Card-by-Lutarym` |
 | Description | Animated Lovelace card for outdoor temperature, humidity, air pressure, rain and wind |
 | Visibility | Public |
 | Add a README file | do not tick |
@@ -27,8 +27,8 @@ In the unpacked folder, where `README.md` is:
 git init
 git branch -M main
 git add .
-git commit -m "v1.3.0"
-git remote add origin https://github.com/Lutarym/Outdoor-Klima-by-Lutarym.git
+git commit -m "v1.4.0"
+git remote add origin https://github.com/Lutarym/Weather-Card-by-Lutarym.git
 git push -u origin main
 ```
 
@@ -47,22 +47,22 @@ home-assistant  lovelace  lovelace-card  hacs  weather  rain-gauge  wind
 HACS recognises versions through releases. A tag alone is not enough.
 
 ```bash
-git tag v1.3.0
-git push origin v1.3.0
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
-Then on GitHub under **Releases**, **Draft a new release**: choose the tag `v1.3.0`, title `v1.3.0`, and copy the description from `CHANGELOG.md`.
+Then on GitHub under **Releases**, **Draft a new release**: choose the tag `v1.4.0`, title `v1.4.0`, and copy the description from `CHANGELOG.md`.
 
 ## 5. Add to HACS
 
 1. Open HACS, three-dot menu, Custom repositories
-2. Repository: `https://github.com/Lutarym/Outdoor-Klima-by-Lutarym`, category: **Dashboard**
+2. Repository: `https://github.com/Lutarym/Weather-Card-by-Lutarym`, category: **Dashboard**
 3. Search for the card and download it
 4. Reload the browser without cache
 
 ## 6. Later updates
 
-Raise the version in `dist/outdoor-klima-by-lutarym.js` (header and `VERSION`), in all README files and in `CHANGELOG.md`. Then:
+Raise the version in `dist/weather-card-by-lutarym.js` (header and `VERSION`), in all README files and in `CHANGELOG.md`. Then:
 
 ```bash
 git add .

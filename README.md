@@ -1,12 +1,12 @@
-# Outdoor Klima by Lutarym
+# Weather Card by Lutarym
 
-Version 1.3.0
+Version 1.4.0
 
 **English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
-![Screenshot of the card](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-en.png)
+![Screenshot of the card](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-en.png)
 
-![History of the outdoor temperature over one year](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/history-en.png)
+![History of the outdoor temperature over one year](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-en.png)
 
 Lovelace card for Home Assistant that shows outdoor temperature, humidity, air pressure, rain and wind as an animated scene.
 
@@ -38,16 +38,16 @@ The scene moves with the measured values: rain falls harder, the water rises, tr
 ### HACS
 
 1. Open HACS, three-dot menu, Custom repositories
-2. Repository: `https://github.com/Lutarym/Outdoor-Klima-by-Lutarym`, category: **Dashboard**
+2. Repository: `https://github.com/Lutarym/Weather-Card-by-Lutarym`, category: **Dashboard**
 3. Search for the card and download it
 4. Reload the browser without cache
 
 ### Manual
 
-1. Take `outdoor-klima-by-lutarym.js` from the folder `dist`
+1. Take `weather-card-by-lutarym.js` from the folder `dist`
 2. Copy it to `<config>/www/`
 3. Settings, Dashboards, three-dot menu, Resources, Add resource
-4. URL `/local/outdoor-klima-by-lutarym.js`, type **JavaScript module**
+4. URL `/local/weather-card-by-lutarym.js`, type **JavaScript module**
 
 ## Configuration
 
@@ -56,7 +56,7 @@ The easiest way is the visual editor.
 ### Example in YAML
 
 ```yaml
-type: custom:outdoor-klima-by-lutarym
+type: custom:weather-card-by-lutarym
 view: ring
 temperature: sensor.outdoor_temperature
 humidity: sensor.outdoor_humidity
@@ -71,7 +71,7 @@ wind_direction: sensor.wind_direction
 ### With a weather entity only
 
 ```yaml
-type: custom:outdoor-klima-by-lutarym
+type: custom:weather-card-by-lutarym
 weather: weather.home
 ```
 

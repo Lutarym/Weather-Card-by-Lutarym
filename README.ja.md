@@ -1,12 +1,12 @@
-# Outdoor Klima by Lutarym
+# Weather Card by Lutarym
 
-Version 1.3.0
+Version 1.4.0
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **日本語**
 
-![カードのスクリーンショット](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-ja.png)
+![カードのスクリーンショット](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-ja.png)
 
-![1年間の外気温の履歴](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/history-ja.png)
+![1年間の外気温の履歴](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-ja.png)
 
 外気温、湿度、気圧、雨、風をアニメーションで表示する Home Assistant 用の Lovelace カードです。
 
@@ -38,16 +38,16 @@ Version 1.3.0
 ### HACS
 
 1. HACS を開き、三点メニューからカスタムリポジトリを選択
-2. リポジトリ:`https://github.com/Lutarym/Outdoor-Klima-by-Lutarym`、カテゴリ:**Dashboard**
+2. リポジトリ:`https://github.com/Lutarym/Weather-Card-by-Lutarym`、カテゴリ:**Dashboard**
 3. カードを検索してダウンロード
 4. キャッシュを使わずにブラウザーを再読み込み
 
 ### 手動
 
-1. フォルダー `dist` の `outdoor-klima-by-lutarym.js` を用意
+1. フォルダー `dist` の `weather-card-by-lutarym.js` を用意
 2. `<config>/www/` にコピー
 3. 設定、ダッシュボード、三点メニュー、リソース、リソースを追加
-4. URL `/local/outdoor-klima-by-lutarym.js`、タイプ **JavaScript モジュール**
+4. URL `/local/weather-card-by-lutarym.js`、タイプ **JavaScript モジュール**
 
 ## 設定
 
@@ -56,7 +56,7 @@ Version 1.3.0
 ### YAML の例
 
 ```yaml
-type: custom:outdoor-klima-by-lutarym
+type: custom:weather-card-by-lutarym
 view: ring
 temperature: sensor.outdoor_temperature
 humidity: sensor.outdoor_humidity
@@ -71,7 +71,7 @@ wind_direction: sensor.wind_direction
 ### 天気エンティティのみの場合
 
 ```yaml
-type: custom:outdoor-klima-by-lutarym
+type: custom:weather-card-by-lutarym
 weather: weather.home
 ```
 

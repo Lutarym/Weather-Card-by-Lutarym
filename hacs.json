@@ -1,6 +1,6 @@
 {
-  "name": "Outdoor Klima by Lutarym",
-  "filename": "outdoor-klima-by-lutarym.js",
+  "name": "Weather Card by Lutarym",
+  "filename": "weather-card-by-lutarym.js",
   "render_readme": true,
   "homeassistant": "2024.11.0"
 }

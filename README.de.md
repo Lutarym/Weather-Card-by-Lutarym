@@ -1,12 +1,12 @@
-# Outdoor Klima by Lutarym
+# Weather Card by Lutarym
 
-Version 1.3.0
+Version 1.4.0
 
 [English](README.md) · **Deutsch** · [Français](README.fr.md) · [日本語](README.ja.md)
 
-![Bildschirmfoto der Karte](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-de.png)
+![Bildschirmfoto der Karte](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-de.png)
 
-![Verlauf der Außentemperatur über ein Jahr](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/history-de.png)
+![Verlauf der Außentemperatur über ein Jahr](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-de.png)
 
 Lovelace Karte für Home Assistant. Sie zeigt Außentemperatur, Luftfeuchtigkeit, Luftdruck, Regen und Wind als animierte Szene.
 
@@ -38,16 +38,16 @@ Die Szene bewegt sich mit den Messwerten: Regen fällt dichter, das Wasser steig
 ### HACS
 
 1. HACS öffnen, Menü mit den drei Punkten, Benutzerdefinierte Repositories
-2. Repository: `https://github.com/Lutarym/Outdoor-Klima-by-Lutarym`, Kategorie: **Dashboard**
+2. Repository: `https://github.com/Lutarym/Weather-Card-by-Lutarym`, Kategorie: **Dashboard**
 3. Nach der Karte suchen und herunterladen
 4. Browser ohne Cache neu laden
 
 ### Manuell
 
-1. `outdoor-klima-by-lutarym.js` aus dem Ordner `dist` nehmen
+1. `weather-card-by-lutarym.js` aus dem Ordner `dist` nehmen
 2. Nach `<config>/www/` kopieren
 3. Einstellungen, Dashboards, Menü mit den drei Punkten, Ressourcen, Ressource hinzufügen
-4. URL `/local/outdoor-klima-by-lutarym.js`, Typ **JavaScript-Modul**
+4. URL `/local/weather-card-by-lutarym.js`, Typ **JavaScript-Modul**
 
 ## Konfiguration
 
@@ -56,7 +56,7 @@ Am einfachsten über den visuellen Editor.
 ### Beispiel in YAML
 
 ```yaml
-type: custom:outdoor-klima-by-lutarym
+type: custom:weather-card-by-lutarym
 view: ring
 temperature: sensor.outdoor_temperature
 humidity: sensor.outdoor_humidity
@@ -71,7 +71,7 @@ wind_direction: sensor.wind_direction
 ### Nur mit einer Wetter-Entität
 
 ```yaml
-type: custom:outdoor-klima-by-lutarym
+type: custom:weather-card-by-lutarym
 weather: weather.home
 ```
 

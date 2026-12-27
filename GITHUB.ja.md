@@ -10,7 +10,7 @@ https://github.com/new で次のように入力します。
 
 | 項目 | 値 |
 |---|---|
-| Repository name | `Outdoor-Klima-by-Lutarym` |
+| Repository name | `Weather-Card-by-Lutarym` |
 | Description | Animated Lovelace card for outdoor temperature, humidity, air pressure, rain and wind |
 | 公開範囲 | Public |
 | Add a README file | チェックしない |
@@ -27,8 +27,8 @@ README、ライセンス、.gitignore はすでに含まれているため、3�
 git init
 git branch -M main
 git add .
-git commit -m "v1.3.0"
-git remote add origin https://github.com/Lutarym/Outdoor-Klima-by-Lutarym.git
+git commit -m "v1.4.0"
+git remote add origin https://github.com/Lutarym/Weather-Card-by-Lutarym.git
 git push -u origin main
 ```
 
@@ -47,22 +47,22 @@ home-assistant  lovelace  lovelace-card  hacs  weather  rain-gauge  wind
 HACS はリリースでバージョンを認識します。タグだけでは不十分です。
 
 ```bash
-git tag v1.3.0
-git push origin v1.3.0
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
-その後 GitHub の **Releases**、**Draft a new release** でタグ `v1.3.0` を選び、タイトルを `v1.3.0` とし、説明は `CHANGELOG.md` から転記します。
+その後 GitHub の **Releases**、**Draft a new release** でタグ `v1.4.0` を選び、タイトルを `v1.4.0` とし、説明は `CHANGELOG.md` から転記します。
 
 ## 5. HACS への追加
 
 1. HACS を開き、三点メニューからカスタムリポジトリを選択
-2. リポジトリ:`https://github.com/Lutarym/Outdoor-Klima-by-Lutarym`、カテゴリ:**Dashboard**
+2. リポジトリ:`https://github.com/Lutarym/Weather-Card-by-Lutarym`、カテゴリ:**Dashboard**
 3. カードを検索してダウンロード
 4. キャッシュを使わずにブラウザーを再読み込み
 
 ## 6. 以降の更新
 
-`dist/outdoor-klima-by-lutarym.js`(ヘッダーと `VERSION`)、すべての README、`CHANGELOG.md` のバージョンを上げてから実行します。
+`dist/weather-card-by-lutarym.js`(ヘッダーと `VERSION`)、すべての README、`CHANGELOG.md` のバージョンを上げてから実行します。
 
 ```bash
 git add .

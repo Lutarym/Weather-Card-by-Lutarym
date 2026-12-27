@@ -4,6 +4,10 @@
 
 ## English
 
+### v1.4.0
+
+- Changed: the card is now called Weather Card by Lutarym, type `custom:weather-card-by-lutarym`. Cards with the previous type `custom:outdoor-klima-by-lutarym` keep working
+
 ### v1.3.0
 
 - New: tapping a value opens its history, from 24 hours to 1 year
@@ -31,6 +35,10 @@
 - First version with climate ring, through the window and day landscape
 
 ## Deutsch
+
+### v1.4.0
+
+- Geändert: Die Karte heißt jetzt Weather Card by Lutarym, Typ `custom:weather-card-by-lutarym`. Karten mit dem bisherigen Typ `custom:outdoor-klima-by-lutarym` laufen weiter
 
 ### v1.3.0
 
@@ -61,6 +69,10 @@
 
 ## Français
 
+### v1.4.0
+
+- Modifié : la carte s’appelle désormais Weather Card by Lutarym, type `custom:weather-card-by-lutarym`. Les cartes avec l’ancien type `custom:outdoor-klima-by-lutarym` continuent de fonctionner
+
 ### v1.3.0
 
 - Nouveau : toucher une valeur ouvre son historique, de 24 heures à 1 an
@@ -88,6 +100,10 @@
 - Première version avec anneau climatique, vue à travers la vitre et paysage du jour
 
 ## 日本語
+
+### v1.4.0
+
+- 変更:カードの名前が Weather Card by Lutarym になりました。タイプは `custom:weather-card-by-lutarym` です。以前のタイプ `custom:outdoor-klima-by-lutarym` のカードもそのまま動作します
 
 ### v1.3.0
 

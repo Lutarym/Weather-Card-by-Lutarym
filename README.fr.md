@@ -1,12 +1,12 @@
-# Outdoor Klima by Lutarym
+# Weather Card by Lutarym
 
-Version 1.3.0
+Version 1.4.0
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
 
-![Capture d’écran de la carte](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/screenshot-fr.png)
+![Capture d’écran de la carte](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-fr.png)
 
-![Historique de la température extérieure sur un an](https://raw.githubusercontent.com/Lutarym/Outdoor-Klima-by-Lutarym/main/docs/history-fr.png)
+![Historique de la température extérieure sur un an](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-fr.png)
 
 Carte Lovelace pour Home Assistant qui affiche la température extérieure, l’humidité, la pression, la pluie et le vent sous forme de scène animée.
 
@@ -38,16 +38,16 @@ La scène suit les valeurs mesurées : la pluie s’intensifie, l’eau monte, l
 ### HACS
 
 1. Ouvrir HACS, menu à trois points, Dépôts personnalisés
-2. Dépôt : `https://github.com/Lutarym/Outdoor-Klima-by-Lutarym`, catégorie : **Dashboard**
+2. Dépôt : `https://github.com/Lutarym/Weather-Card-by-Lutarym`, catégorie : **Dashboard**
 3. Rechercher la carte et la télécharger
 4. Recharger le navigateur sans cache
 
 ### Manuelle
 
-1. Prendre `outdoor-klima-by-lutarym.js` dans le dossier `dist`
+1. Prendre `weather-card-by-lutarym.js` dans le dossier `dist`
 2. Le copier dans `<config>/www/`
 3. Paramètres, Tableaux de bord, menu à trois points, Ressources, Ajouter une ressource
-4. URL `/local/outdoor-klima-by-lutarym.js`, type **Module JavaScript**
+4. URL `/local/weather-card-by-lutarym.js`, type **Module JavaScript**
 
 ## Configuration
 
@@ -56,7 +56,7 @@ Le plus simple est d’utiliser l’éditeur visuel.
 ### Exemple en YAML
 
 ```yaml
-type: custom:outdoor-klima-by-lutarym
+type: custom:weather-card-by-lutarym
 view: ring
 temperature: sensor.outdoor_temperature
 humidity: sensor.outdoor_humidity
@@ -71,7 +71,7 @@ wind_direction: sensor.wind_direction
 ### Avec une entité météo seulement
 
 ```yaml
-type: custom:outdoor-klima-by-lutarym
+type: custom:weather-card-by-lutarym
 weather: weather.home
 ```
 
