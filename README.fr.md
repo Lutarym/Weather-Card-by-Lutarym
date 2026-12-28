@@ -1,12 +1,14 @@
 # Weather Card by Lutarym
 
-Version 1.4.0
+Version 1.5.0
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
 
 ![Capture d’écran de la carte](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-fr.png)
 
 ![Historique de la température extérieure sur un an](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-fr.png)
+
+![Comparaison des totaux de pluie mensuels sur plusieurs années](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/years-fr.png)
 
 Carte Lovelace pour Home Assistant qui affiche la température extérieure, l’humidité, la pression, la pluie et le vent sous forme de scène animée.
 
@@ -22,6 +24,7 @@ La scène suit les valeurs mesurées : la pluie s’intensifie, l’eau monte, l
 - Quantité de pluie en l/m² et précipitations en mm/h (1 mm de pluie correspond à 1 litre par mètre carré)
 - Pluviomètre et anémomètre facultatifs. Une entité météo peut remplacer les capteurs manquants
 - Toucher une valeur ouvre son historique : 24 heures, 3 jours, 7 jours, 1 mois, 3 mois, 6 mois ou 1 an
+- Comparaison des années : l’historique montre aussi jusqu’à 8 années civiles côte à côte, mois par mois, en moyenne ou en total de pluie. Chaque année peut être affichée ou masquée, et un tableau est disponible
 - Le jour, le crépuscule et la nuit suivent la position réelle du soleil au lieu défini dans Home Assistant. Le soleil est plus bas en hiver qu’en été
 - Le paysage suit le mois : arbres nus en hiver, vert tendre au printemps, feuilles colorées en automne
 - Éditeur visuel, mode démo, anglais, allemand, français et japonais

@@ -1,6 +1,6 @@
 /**
  * weather-card-by-lutarym.js
- * Version 1.4.0
+ * Version 1.5.0
  * Lovelace Custom Card für Home Assistant: Außenklima als animierte Szene.
  *
  * Ansichten: ring (Klimaring, Standard), window (Blick durchs Fenster),
@@ -10,7 +10,7 @@
  * Lizenz: GPL-3.0
  */
 (() => {
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const TAG = 'weather-card-by-lutarym';
 const OLD_TAG = 'outdoor-klima-by-lutarym';
 const VIEWS = ['ring', 'window', 'day'];
@@ -23,7 +23,7 @@ const HISTORY_MS = 10 * 60e3;
 const I18N = {
   de: {
     t_t: 'Außentemperatur', t_h: 'Luftfeuchtigkeit', t_p: 'Luftdruck', t_w: 'Wind', t_s: 'Regenmenge', t_r: 'Niederschlag pro Stunde',
-    h24: '24 Stunden', d3: '3 Tage', d7: '7 Tage', m1: '1 Monat', m3: '3 Monate', m6: '6 Monate', y1: '1 Jahr', close: 'Schließen', more: 'Details in Home Assistant',
+    h24: '24 Stunden', d3: '3 Tage', d7: '7 Tage', m1: '1 Monat', m3: '3 Monate', m6: '6 Monate', y1: '1 Jahr', cmp: 'Jahresvergleich', table: 'Tabelle', from: 'ab', toDate: 'bis heute', cmpLine: 'Mittelwert je Monat. Tippe auf ein Jahr, um es ein- oder auszublenden.', cmpRain: 'Summe je Monat. Tippe auf ein Jahr, um es ein- oder auszublenden.', cmpOne: 'Bisher gibt es nur Daten aus einem Jahr.', close: 'Schließen', more: 'Details in Home Assistant',
     min: 'Minimum', mean: 'Mittelwert', max: 'Maximum', total: 'Summe', maxHour: 'regenreichste Stunde', max3h: 'regenreichste 3 Stunden', maxDay: 'regenreichster Tag', maxWeek: 'regenreichste Woche', maxMonth: 'regenreichster Monat',
     band: 'Linie: Mittelwert. Fläche: Minimum bis Maximum.', bandGust: 'Linie: Mittelwert. Fläche: Minimum bis zur stärksten Böe.', since: 'Daten erst ab', failed: 'Der Verlauf konnte nicht geladen werden',
     today: 'l/m² heute', in24: 'l/m² in 24 h', rate: 'mm/h', hum: 'Luftfeuchtigkeit', gust: 'Böen', approx: 'ca. ',
@@ -44,7 +44,7 @@ const I18N = {
   },
   en: {
     t_t: 'Outdoor temperature', t_h: 'Humidity', t_p: 'Air pressure', t_w: 'Wind', t_s: 'Rain amount', t_r: 'Precipitation per hour',
-    h24: '24 hours', d3: '3 days', d7: '7 days', m1: '1 month', m3: '3 months', m6: '6 months', y1: '1 year', close: 'Close', more: 'Details in Home Assistant',
+    h24: '24 hours', d3: '3 days', d7: '7 days', m1: '1 month', m3: '3 months', m6: '6 months', y1: '1 year', cmp: 'Compare years', table: 'Table', from: 'from', toDate: 'to date', cmpLine: 'Average per month. Tap a year to show or hide it.', cmpRain: 'Total per month. Tap a year to show or hide it.', cmpOne: 'So far there is data from one year only.', close: 'Close', more: 'Details in Home Assistant',
     min: 'Minimum', mean: 'Average', max: 'Maximum', total: 'Total', maxHour: 'wettest hour', max3h: 'wettest 3 hours', maxDay: 'wettest day', maxWeek: 'wettest week', maxMonth: 'wettest month',
     band: 'Line: average. Area: minimum to maximum.', bandGust: 'Line: average. Area: minimum to strongest gust.', since: 'Data only since', failed: 'The history could not be loaded',
     today: 'l/m² today', in24: 'l/m² in 24 h', rate: 'mm/h', hum: 'humidity', gust: 'gusts', approx: '~',
@@ -65,7 +65,7 @@ const I18N = {
   },
   fr: {
     t_t: 'Température extérieure', t_h: 'Humidité', t_p: 'Pression atmosphérique', t_w: 'Vent', t_s: 'Quantité de pluie', t_r: 'Précipitations par heure',
-    h24: '24 heures', d3: '3 jours', d7: '7 jours', m1: '1 mois', m3: '3 mois', m6: '6 mois', y1: '1 an', close: 'Fermer', more: 'Détails dans Home Assistant',
+    h24: '24 heures', d3: '3 jours', d7: '7 jours', m1: '1 mois', m3: '3 mois', m6: '6 mois', y1: '1 an', cmp: 'Comparer les années', table: 'Tableau', from: 'dès le', toDate: 'à ce jour', cmpLine: 'Moyenne par mois. Toucher une année pour l’afficher ou la masquer.', cmpRain: 'Total par mois. Toucher une année pour l’afficher ou la masquer.', cmpOne: 'Pour l’instant, il n’y a des données que pour une seule année.', close: 'Fermer', more: 'Détails dans Home Assistant',
     min: 'Minimum', mean: 'Moyenne', max: 'Maximum', total: 'Total', maxHour: 'heure la plus pluvieuse', max3h: '3 heures les plus pluvieuses', maxDay: 'jour le plus pluvieux', maxWeek: 'semaine la plus pluvieuse', maxMonth: 'mois le plus pluvieux',
     band: 'Ligne : moyenne. Surface : du minimum au maximum.', bandGust: 'Ligne : moyenne. Surface : du minimum à la plus forte rafale.', since: 'Données disponibles depuis le', failed: 'Impossible de charger l’historique',
     today: 'l/m² ce jour', in24: 'l/m² en 24 h', rate: 'mm/h', hum: 'humidité', gust: 'rafales', approx: 'env. ',
@@ -86,7 +86,7 @@ const I18N = {
   },
   ja: {
     t_t: '外気温', t_h: '湿度', t_p: '気圧', t_w: '風', t_s: '雨量', t_r: '1時間あたりの降水量',
-    h24: '24時間', d3: '3日', d7: '7日', m1: '1か月', m3: '3か月', m6: '6か月', y1: '1年', close: '閉じる', more: 'Home Assistant の詳細',
+    h24: '24時間', d3: '3日', d7: '7日', m1: '1か月', m3: '3か月', m6: '6か月', y1: '1年', cmp: '年ごとの比較', table: '表', from: '開始:', toDate: '今日まで', cmpLine: '月ごとの平均。年をタップすると表示を切り替えます。', cmpRain: '月ごとの合計。年をタップすると表示を切り替えます。', cmpOne: 'まだ1年分のデータしかありません。', close: '閉じる', more: 'Home Assistant の詳細',
     min: '最小', mean: '平均', max: '最大', total: '合計', maxHour: '最多の1時間', max3h: '最多の3時間', maxDay: '最多の日', maxWeek: '最多の週', maxMonth: '最多の月',
     band: '線:平均。面:最小から最大。', bandGust: '線:平均。面:最小から最大瞬間風速。', since: 'データの開始日:', failed: '履歴を読み込めませんでした',
     today: 'L/m² 今日', in24: 'L/m² 24時間', rate: 'mm/h', hum: '湿度', gust: '突風', approx: '約',
@@ -378,7 +378,7 @@ return {
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M6 10l6-6 6 6"/></svg>';
 
 /* ================================================================== *
- *  Verlauf eines Messwerts: 24 Stunden bis 1 Jahr
+ *  Verlauf eines Messwerts: 24 Stunden bis 1 Jahr, dazu der Vergleich der Jahre
  *  Bis 24 Stunden aus dem Verlauf, darüber aus der Langzeitstatistik.
  *  Ohne Statistik (keine state_class) bleibt der Verlauf, soweit er reicht.
  * ================================================================== */
@@ -386,8 +386,14 @@ const DAY = 24 * HOUR;
 const RANGES = [
   { k: 'h24', d: 1, line: 'raw', rain: 'hour' }, { k: 'd3', d: 3, line: 'hour', rain: 'h3' }, { k: 'd7', d: 7, line: 'hour', rain: 'day' },
   { k: 'm1', d: 30, line: 'day', rain: 'day' }, { k: 'm3', d: 91, line: 'day', rain: 'week' }, { k: 'm6', d: 182, line: 'day', rain: 'week' },
-  { k: 'y1', d: 365, line: 'day', rain: 'month' },
+  { k: 'y1', d: 365, line: 'day', rain: 'month' }, { k: 'cmp', cmp: true, line: 'day', rain: 'month' },
 ];
+const CMP_YEARS = 8;   // so viele Kalenderjahre höchstens
+const CMP_ON = 4;      // so viele sind anfangs eingeblendet
+const YCOL = {         // Farben für helle und dunkle Oberfläche, Reihenfolge ab dem laufenden Jahr rückwärts
+  light: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'],
+  dark: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'],
+};
 const HCOL = { t: '#e0602c', h: '#2f8fd4', p: '#8b72d6', w: '#b98200', s: '#3a86d8', r: '#3a86d8' };
 
 /* Anfang der Stunde, des Tages, der Woche oder des Monats, in Ortszeit */
@@ -425,7 +431,7 @@ function niceTicks(lo, hi, n) {
 }
 
 class HistoryPanel {
-  constructor(card) { this.card = card; this.k = 'h24'; }
+  constructor(card) { this.card = card; this.k = 'h24'; this.off = new Map(); }
 
   /** Welche Entität gehört zum Wert? kind: bars = Regenmenge, line = Messwert. */
   source(role) {
@@ -453,7 +459,7 @@ class HistoryPanel {
     D.innerHTML = `<div class="box"><header><h2>${L[`t_${src.role}`]}</h2><button type="button" class="x" aria-label="${L.close}">✕</button></header>
       <div class="chips" role="group">${RANGES.map((r) => `<button type="button" data-k="${r.k}">${L[r.k]}</button>`).join('')}</div>
       <div class="sum"></div><div class="plot" tabindex="0" role="group"><svg aria-hidden="true"></svg><div class="tip" hidden aria-live="polite"></div><div class="info" hidden></div></div>
-      <p class="note"></p>${src.id ? `<button type="button" class="more">${L.more}</button>` : ''}</div>`;
+      <p class="note"></p><details class="tab" hidden><summary>${L.table}</summary><div></div></details>${src.id ? `<button type="button" class="more">${L.more}</button>` : ''}</div>`;
     this.card.shadowRoot.append(D);
     const q = (s) => D.querySelector(s);
     q('.x').addEventListener('click', () => this.close());
@@ -492,11 +498,13 @@ class HistoryPanel {
     const R = RANGES.find((r) => r.k === this.k); const L = this.L;
     this.el.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === this.k)));
     const tok = this.req = {};
+    this.el.querySelector('.tab').hidden = true;
     this.el.querySelector('.plot').classList.add('busy');
     if (!this.data) this.info(L.loading);
-    const to = Date.now(); const from = to - R.d * DAY;
+    const to = Date.now(); const from = R.cmp ? +new Date(new Date(to).getFullYear() - (this.src.id ? CMP_YEARS - 1 : 3), 0, 1) : to - R.d * DAY;
     let data = null; let failed = false;
-    try { data = this.src.bars ? await this.rain(R, from, to) : await this.line(R, from, to); } catch (e) {
+    if (R.cmp) R.d = Math.ceil((to - from) / DAY);
+    try { data = this.src.bars ? await this.rain(R, from, to) : await this.line(R, from, to); if (R.cmp && data) data = this.years(data, to); } catch (e) {
       console.warn(`[${TAG}] history:`, e);
       failed = true;
     }
@@ -506,6 +514,7 @@ class HistoryPanel {
     const has = this.data.pts.some((p) => p.v !== null);
     this.info(has ? '' : failed ? L.failed : L.noHist);
     this.at = null;
+    if (R.cmp && has) this.legend();
     this.draw();
   }
 
@@ -596,6 +605,95 @@ class HistoryPanel {
     return { pts: bins, unit: R.rain, bars: true, first };
   }
 
+  /** Tageswerte oder Monatssummen nach Kalenderjahr und Monat ordnen, neuestes Jahr zuerst */
+  years(d, to) {
+    const by = new Map(); let first = null;
+    d.pts.forEach((p) => {
+      if (p.v === null || p.v === undefined) return;
+      if (first === null) first = p.a;
+      const t = new Date((p.a + p.b) / 2); const y = t.getFullYear(); const m = t.getMonth();
+      if (!by.has(y)) by.set(y, Array.from({ length: 12 }, () => null));
+      const row = by.get(y); const q = row[m] || (row[m] = { s: 0, n: 0, lo: null, hi: null }); const len = d.bars ? 1 : p.b - p.a;
+      q.s += p.v * len; q.n += len;
+      if (p.lo !== null && p.lo !== undefined) q.lo = q.lo === null ? p.lo : Math.min(q.lo, p.lo);
+      if (p.hi !== null && p.hi !== undefined) q.hi = q.hi === null ? p.hi : Math.max(q.hi, p.hi);
+    });
+    const start = d.first ? Math.max(d.first, d.pts[0].a) : first; const now = new Date(to).getFullYear();
+    const list = [...by.keys()].sort((a, b) => b - a).map((y) => {
+      const m = by.get(y).map((q) => q && { v: d.bars ? q.s : q.s / q.n, lo: q.lo, hi: q.hi });
+      const sum = by.get(y).reduce((a, q) => (q ? { s: a.s + q.s, n: a.n + q.n } : a), { s: 0, n: 0 });
+      const from = start !== null && new Date(start).getFullYear() === y && start - +new Date(y, 0, 1) > 1.5 * DAY ? start : null;
+      return { y, m, all: d.bars ? sum.s : sum.s / sum.n, slot: now - y, from, run: y === now };
+    });
+    return { years: list, bars: d.bars, first: start, pts: list.flatMap((x) => x.m.filter(Boolean)) };
+  }
+
+  shown(i) { const { y } = this.data.years[i]; return this.off.has(y) ? this.off.get(y) : i < CMP_ON; }
+
+  /** Jahre zum Ein- und Ausblenden, mit Jahresmittel oder Jahressumme */
+  legend() {
+    const d = this.data; const L = this.L; const sum = this.el.querySelector('.sum');
+    const [r, g, b] = (getComputedStyle(this.el).color.match(/[\d.]+/g) || [255, 255, 255]).map(Number);
+    this.col = YCOL[r + g + b > 380 ? 'dark' : 'light'];
+    sum.innerHTML = d.years.map((x, i) => `<button type="button" class="yr" data-i="${i}"><i style="background:${this.col[x.slot]}"></i><b>${x.y}</b> ${this.num(this.show(x.all))} ${this.unit()}<small>${x.from ? `${L.from} ${this.time(x.from, { day: 'numeric', month: 'short' })}` : x.run ? L.toDate : d.bars ? L.total : L.mean}</small></button>`).join('');
+    sum.querySelectorAll('.yr').forEach((e) => {
+      const i = Number(e.dataset.i);
+      const set = () => e.setAttribute('aria-pressed', String(this.shown(i)));
+      set();
+      e.addEventListener('click', () => { this.off.set(d.years[i].y, !this.shown(i)); set(); this.draw(); });
+    });
+    const T = this.el.querySelector('.tab'); T.hidden = false;
+    const cell = (q) => (q ? this.num(this.show(q.v)) : '–');
+    T.querySelector('div').innerHTML = `<table><thead><tr><th scope="col">${this.unit()}</th>${d.years.map((x) => `<th scope="col">${x.y}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 12 }, (_, m) => `<tr><th scope="row">${this.time(+new Date(2026, m, 15), { month: 'short' })}</th>${d.years.map((x) => `<td>${cell(x.m[m])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+
+  drawYears(w, h, svg) {
+    const d = this.data; const L = this.L; const { role } = this.src;
+    const on = d.years.filter((_, i) => this.shown(i)).reverse();   // links das älteste Jahr
+    const all = on.flatMap((x) => x.m.filter(Boolean).map((q) => this.show(q.v)));
+    this.el.querySelector('.note').textContent = [d.bars ? L.cmpRain : L.cmpLine, d.years.length < 2 ? L.cmpOne : ''].filter(Boolean).join(' ');
+    this.pts = [];
+    if (!all.length) { svg.innerHTML = ''; return; }
+    let lo = d.bars ? 0 : Math.min(...all); let hi = Math.max(...all, d.bars ? 1 : -Infinity);
+    const min = { t: 4, h: 10, p: 6, w: 5, r: 1 }[role] || 0;
+    if (!d.bars && hi - lo < min) { const m = (hi + lo) / 2; lo = m - min / 2; hi = m + min / 2; }
+    if (['h', 'w', 'r'].includes(role)) lo = Math.max(0, lo);
+    const { ticks, step } = niceTicks(lo, hi, 4);
+    const y0 = ticks[0]; const y1 = role === 'h' ? Math.min(100, ticks[ticks.length - 1]) : ticks[ticks.length - 1];
+    const lab = ticks.filter((t) => t <= y1).map((t) => [t, this.num(t, step < 1 ? 1 : 0)]);
+    const left = 12 + Math.max(...lab.map((q) => q[1].length)) * 7; const right = w - 10; const top = 10; const bot = h - 24; const mw = (right - left) / 12;
+    const Y = (v) => bot - ((v - y0) / (y1 - y0)) * (bot - top); const f = (x) => x.toFixed(1);
+    let s = lab.map(([t, x]) => `<line x1="${left}" x2="${right}" y1="${f(Y(t))}" y2="${f(Y(t))}" class="g"/><text x="${left - 6}" y="${f(Y(t) + 4)}" text-anchor="end">${x}</text>`).join('');
+    const every = mw < 34 ? 2 : 1;
+    this.pts = Array.from({ length: 12 }, (_, m) => {
+      const x = left + (m + 0.5) * mw;
+      if (m % every === 0) s += `<text x="${f(x)}" y="${h - 6}" text-anchor="middle">${this.time(+new Date(2026, m, 15), { month: 'short' })}</text>`;
+      return { x, m, rows: on.filter((q) => q.m[m]).reverse() };
+    }).filter((p) => p.rows.length);
+    if (d.bars) {
+      const gap = mw * 0.2; const slot = (mw - gap) / on.length; const bw = Math.min(24, Math.max(1.2, slot - (slot > 5 ? 2 : 0.8)));
+      on.forEach((x, k) => x.m.forEach((q, m) => {
+        if (!q || q.v <= 0.004) return;
+        const a = left + (m + 0.5) * mw + (k - (on.length - 1) / 2) * Math.min(slot, 26) - bw / 2; const y = Y(q.v); const r = Math.min(4, bw / 2, bot - y);
+        s += `<path d="M${f(a)} ${bot}V${f(y + r)}Q${f(a)} ${f(y)} ${f(a + r)} ${f(y)}H${f(a + bw - r)}Q${f(a + bw)} ${f(y)} ${f(a + bw)} ${f(y + r)}V${bot}Z" fill="${this.col[x.slot]}"/>`;
+      }));
+    } else {
+      on.forEach((x) => {
+        let path = ''; let pen = false; let dots = '';
+        x.m.forEach((q, m) => {
+          if (!q) { pen = false; return; }
+          const px = f(left + (m + 0.5) * mw); const py = f(Y(this.show(q.v)));
+          path += `${pen ? 'L' : 'M'}${px} ${py}`; pen = true;
+          dots += `<circle cx="${px}" cy="${py}" r="4" fill="${this.col[x.slot]}" class="dot"/>`;
+        });
+        s += `<path d="${path}" fill="none" stroke="${this.col[x.slot]}" stroke-width="${x.run ? 3 : 2}" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+      });
+    }
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = `${s}<line class="cur" y1="${top}" y2="${bot}" visibility="hidden"/>`;
+    this.box = { left, right, w };
+  }
+
   /** Beispielwerte für den Demomodus */
   demo(R, from, to) {
     const V = this.card._collect(); const { role } = this.src;
@@ -610,7 +708,7 @@ class HistoryPanel {
     const step = R.line === 'raw' ? DAY / 96 : R.line === 'hour' ? HOUR : DAY; const N = Math.round((to - from) / step);
     const y = (ms) => { const d = (ms - to) / DAY; return amp[0] * (role === 't' || role === 'w' ? Math.sin(d * 6.28 + 1) - Math.sin(1) : Math.sin(d * 2.1)) + amp[1] * (Math.sin(d / 5.3) * 0.5 + (role === 't' ? 1 - Math.cos((d / 365) * 6.28) : Math.sin(d / 2.7) * 0.5)); };
     const lim = (v) => (role === 'h' ? Math.max(20, Math.min(100, v)) : role === 'w' ? Math.max(0, v) : v);
-    const pts = Array.from({ length: N }, (_, i) => { const a = from + i * step; const v = V[role] + (step === DAY ? y(a) - y(a) * 0.2 : y(a)) - (y(to) || 0); const s = step === DAY ? amp[0] : 0.6; return { a, b: a + step, v: lim(v), lo: lim(v - s * (0.7 + n(i) * 0.5)), hi: lim(v + s * (0.7 + n(i + 3) * 0.7)) }; });
+    const pts = Array.from({ length: N }, (_, i) => { const a = from + i * step; const v = V[role] + (R.cmp ? (n(new Date(a).getFullYear() * 12 + new Date(a).getMonth()) - 0.5) * amp[0] * (a > to - 20 * DAY ? 0 : 1) : 0) + (step === DAY ? y(a) - y(a) * 0.2 : y(a)) - (y(to) || 0); const s = step === DAY ? amp[0] : 0.6; return { a, b: a + step, v: lim(v), lo: lim(v - s * (0.7 + n(i) * 0.5)), hi: lim(v + s * (0.7 + n(i + 3) * 0.7)) }; });
     return { pts, unit: R.line, band: R.line !== 'raw', now: V[role] };
   }
 
@@ -639,6 +737,7 @@ class HistoryPanel {
     if (!d || !this.el) return;
     const L = this.L; const P = this.el.querySelector('.plot'); const svg = P.querySelector('svg');
     const w = P.clientWidth; const h = P.clientHeight;
+    if (d.years) { this.point(null); if (w >= 80) this.drawYears(w, h, svg); return; }
     const pts = this.pts = d.pts.filter((p) => p.v !== null && p.v !== undefined).map((p) => ({ ...p, v: this.show(p.v), lo: d.band && p.lo !== null ? this.show(p.lo) : null, hi: d.band && p.hi !== null ? this.show(p.hi) : null }));
     this.point(null);
     const sum = this.el.querySelector('.sum'); const note = this.el.querySelector('.note');
@@ -711,13 +810,21 @@ class HistoryPanel {
     if (i === null) return;
     const p = this.pts[i]; const d = this.data; const L = this.L;
     const day = { weekday: 'short', day: 'numeric', month: 'short', ...(d.R.d > 200 ? { year: 'numeric' } : {}) }; const hm = { hour: '2-digit', minute: '2-digit' };
-    const when = { raw: () => this.time((p.a + p.b) / 2, { weekday: 'short', ...hm }), day: () => this.time(p.a, day), week: () => `${this.time(p.a, { day: 'numeric', month: 'short' })} – ${this.time(p.b - HOUR, { day: 'numeric', month: 'short' })}`, month: () => this.time(p.a, { month: 'long', year: 'numeric' }) }[d.unit]
+    const when = d.years ? null : { raw: () => this.time((p.a + p.b) / 2, { weekday: 'short', ...hm }), day: () => this.time(p.a, day), week: () => `${this.time(p.a, { day: 'numeric', month: 'short' })} – ${this.time(p.b - HOUR, { day: 'numeric', month: 'short' })}`, month: () => this.time(p.a, { month: 'long', year: 'numeric' }) }[d.unit]
       || (() => `${this.time(p.a, day)}, ${this.time(p.a, hm)} – ${this.time(p.b, hm)}`);
     tip.textContent = '';
     const add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; tip.append(e); };
-    add('b', `${this.num(p.v)} ${this.unit()}`);
-    if (d.band && p.lo !== null && p.hi !== null) add('span', `${this.num(p.lo)} – ${this.num(p.hi)} ${this.unit()}`);
-    add('small', when());
+    if (d.years) {
+      add('small', this.time(+new Date(2026, p.m, 15), { month: 'long' }));
+      p.rows.forEach((x) => {
+        const q = x.m[p.m]; add('span', ''); const e = tip.lastChild; const k = document.createElement('i'); k.style.background = this.col[x.slot]; const v = document.createElement('b'); v.textContent = `${this.num(this.show(q.v))} ${this.unit()}`;
+        e.className = 'row'; e.append(k, v, ` ${x.y}`);
+      });
+    } else {
+      add('b', `${this.num(p.v)} ${this.unit()}`);
+      if (d.band && p.lo !== null && p.hi !== null) add('span', `${this.num(p.lo)} – ${this.num(p.hi)} ${this.unit()}`);
+      add('small', when());
+    }
     cur.setAttribute('x1', p.x); cur.setAttribute('x2', p.x);
     const tw = tip.offsetWidth;
     tip.style.left = `${Math.max(0, Math.min(this.box.w - tw, p.x > this.box.w / 2 ? p.x - tw - 10 : p.x + 10))}px`;
@@ -747,6 +854,12 @@ const HIST_CSS = `
 .hist .tip>*{display:block}.hist .tip b{font-size:16px}.hist .tip small{opacity:.8}
 .hist .tip[hidden],.hist .info[hidden]{display:none}
 .hist .info{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--secondary-text-color,#9aa4af);font-size:14px;text-align:center}
+.hist .yr{padding:5px 10px 6px;border-radius:10px;border:1px solid var(--divider-color,#3a3f47);font-size:13px;white-space:nowrap}
+.hist .sum:has(.yr){gap:6px}.hist .sum .yr b{font-size:15px}.hist .yr i,.hist .tip i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.hist .yr small{margin-left:20px}.hist .yr[aria-pressed=false]{opacity:.65;border-style:dashed}
+.hist .tip .row{margin-top:2px}.hist .tip .row b{font-size:14px;font-variant-numeric:tabular-nums}
+.hist .tab{margin-top:8px;font-size:13px}.hist .tab[hidden]{display:none}.hist summary{cursor:pointer;padding:6px 0}.hist .tab div{overflow-x:auto}
+.hist table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.hist th,.hist td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--divider-color,#3a3f47);font-weight:400;white-space:nowrap}.hist th:first-child{text-align:left}.hist thead th{font-weight:600}
 .hist .note{margin:8px 0 0;min-height:16px;font-size:12px;color:var(--secondary-text-color,#9aa4af)}
 .hist .more{margin-top:10px;font-size:14px;color:var(--primary-color,#5fb0ea);padding:6px 0}
 `;

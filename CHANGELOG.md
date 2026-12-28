@@ -4,6 +4,10 @@
 
 ## English
 
+### v1.5.0
+
+- New: compare up to 8 years in the history, month by month
+
 ### v1.4.0
 
 - Changed: the card is now called Weather Card by Lutarym, type `custom:weather-card-by-lutarym`. Cards with the previous type `custom:outdoor-klima-by-lutarym` keep working
@@ -35,6 +39,10 @@
 - First version with climate ring, through the window and day landscape
 
 ## Deutsch
+
+### v1.5.0
+
+- Neu: Jahresvergleich im Verlauf, bis zu 8 Jahre Monat für Monat
 
 ### v1.4.0
 
@@ -69,6 +77,10 @@
 
 ## Français
 
+### v1.5.0
+
+- Nouveau : comparaison de 8 années au maximum dans l’historique, mois par mois
+
 ### v1.4.0
 
 - Modifié : la carte s’appelle désormais Weather Card by Lutarym, type `custom:weather-card-by-lutarym`. Les cartes avec l’ancien type `custom:outdoor-klima-by-lutarym` continuent de fonctionner
@@ -100,6 +112,10 @@
 - Première version avec anneau climatique, vue à travers la vitre et paysage du jour
 
 ## 日本語
+
+### v1.5.0
+
+- 新機能:履歴で最大8年分を月ごとに比較できます
 
 ### v1.4.0
 

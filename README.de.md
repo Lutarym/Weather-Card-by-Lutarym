@@ -1,12 +1,14 @@
 # Weather Card by Lutarym
 
-Version 1.4.0
+Version 1.5.0
 
 [English](README.md) · **Deutsch** · [Français](README.fr.md) · [日本語](README.ja.md)
 
 ![Bildschirmfoto der Karte](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-de.png)
 
 ![Verlauf der Außentemperatur über ein Jahr](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-de.png)
+
+![Regensummen mehrerer Jahre im Vergleich, Monat für Monat](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/years-de.png)
 
 Lovelace Karte für Home Assistant. Sie zeigt Außentemperatur, Luftfeuchtigkeit, Luftdruck, Regen und Wind als animierte Szene.
 
@@ -22,6 +24,7 @@ Die Szene bewegt sich mit den Messwerten: Regen fällt dichter, das Wasser steig
 - Regenmenge in l/m² und Niederschlag in mm/h (1 mm Regen ist 1 Liter pro Quadratmeter)
 - Regenmesser und Windmesser sind optional. Eine Wetter-Entität kann fehlende Sensoren ersetzen
 - Antippen eines Werts öffnet seinen Verlauf: 24 Stunden, 3 Tage, 7 Tage, 1 Monat, 3 Monate, 6 Monate oder 1 Jahr
+- Jahresvergleich: Der Verlauf stellt bis zu 8 Kalenderjahre Monat für Monat nebeneinander, als Mittelwert oder als Regensumme. Jedes Jahr lässt sich ein- und ausblenden, dazu gibt es eine Tabelle
 - Tag, Dämmerung und Nacht folgen dem echten Sonnenstand am Ort, der in Home Assistant eingestellt ist. Im Winter steht die Sonne tiefer als im Sommer
 - Die Landschaft passt zum Monat: kahle Bäume im Winter, frisches Grün im Frühling, buntes Laub im Herbst
 - Visueller Editor, Demomodus, Englisch, Deutsch, Französisch und Japanisch

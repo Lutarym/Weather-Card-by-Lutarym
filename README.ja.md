@@ -1,12 +1,14 @@
 # Weather Card by Lutarym
 
-Version 1.4.0
+Version 1.5.0
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **日本語**
 
 ![カードのスクリーンショット](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-ja.png)
 
 ![1年間の外気温の履歴](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-ja.png)
+
+![複数年の月ごとの雨量の比較](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/years-ja.png)
 
 外気温、湿度、気圧、雨、風をアニメーションで表示する Home Assistant 用の Lovelace カードです。
 
@@ -22,6 +24,7 @@ Version 1.4.0
 - 雨量は L/m²、降水量は mm/h(雨1 mm は1平方メートルあたり1リットル)
 - 雨量計と風速計は任意です。センサーがない場合は天気エンティティで代用できます
 - 値をタップすると履歴が開きます:24時間、3日、7日、1か月、3か月、6か月、1年
+- 年ごとの比較:最大8年分を月ごとに並べて表示します(平均または雨量の合計)。年ごとに表示を切り替えられ、表でも確認できます
 - 昼、薄明、夜は Home Assistant に設定した場所の実際の太陽の位置に従います。冬の太陽は夏より低くなります
 - 風景は月に合わせて変わります:冬は葉のない木、春は新緑、秋は紅葉
 - ビジュアルエディター、デモモード、英語、ドイツ語、フランス語、日本語
