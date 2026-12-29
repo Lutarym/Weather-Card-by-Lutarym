@@ -1,6 +1,6 @@
 /**
  * weather-card-by-lutarym.js
- * Version 1.5.0
+ * Version 1.6.0
  * Lovelace Custom Card für Home Assistant: Außenklima als animierte Szene.
  *
  * Ansichten: ring (Klimaring, Standard), window (Blick durchs Fenster),
@@ -10,7 +10,7 @@
  * Lizenz: GPL-3.0
  */
 (() => {
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const TAG = 'weather-card-by-lutarym';
 const OLD_TAG = 'outdoor-klima-by-lutarym';
 const VIEWS = ['ring', 'window', 'day'];
@@ -26,7 +26,7 @@ const I18N = {
     h24: '24 Stunden', d3: '3 Tage', d7: '7 Tage', m1: '1 Monat', m3: '3 Monate', m6: '6 Monate', y1: '1 Jahr', cmp: 'Jahresvergleich', table: 'Tabelle', from: 'ab', toDate: 'bis heute', cmpLine: 'Mittelwert je Monat. Tippe auf ein Jahr, um es ein- oder auszublenden.', cmpRain: 'Summe je Monat. Tippe auf ein Jahr, um es ein- oder auszublenden.', cmpOne: 'Bisher gibt es nur Daten aus einem Jahr.', close: 'Schließen', more: 'Details in Home Assistant',
     min: 'Minimum', mean: 'Mittelwert', max: 'Maximum', total: 'Summe', maxHour: 'regenreichste Stunde', max3h: 'regenreichste 3 Stunden', maxDay: 'regenreichster Tag', maxWeek: 'regenreichste Woche', maxMonth: 'regenreichster Monat',
     band: 'Linie: Mittelwert. Fläche: Minimum bis Maximum.', bandGust: 'Linie: Mittelwert. Fläche: Minimum bis zur stärksten Böe.', since: 'Daten erst ab', failed: 'Der Verlauf konnte nicht geladen werden',
-    today: 'l/m² heute', in24: 'l/m² in 24 h', rate: 'mm/h', hum: 'Luftfeuchtigkeit', gust: 'Böen', approx: 'ca. ',
+    today: 'l/m² heute', in24: 'l/m² in 24 h', rate: 'mm/h', hum: 'Luftfeuchtigkeit', bft: 'Windstärke', gust: 'Böen', approx: 'ca. ',
     ago24: 'vor 24 h', ago12: 'vor 12 h', now: 'jetzt', noHist: 'Kein Verlauf verfügbar', loading: 'Verlauf wird geladen',
     setup: 'Bitte im Editor Entitäten auswählen', next: 'Nächste Ansicht', rain: 'Regen', dry: 'trocken',
     ring: 'Klimaring', window: 'Blick durchs Fenster', day: 'Tageslandschaft',
@@ -39,6 +39,7 @@ const I18N = {
     s_base: 'Grundwerte', s_rain: 'Regenmesser (optional)', s_wind: 'Wind und Windmesser', s_look: 'Darstellung',
     m_day: 'die Menge seit Mitternacht', m_counter: 'ein fortlaufender Zähler',
     h_weather: 'Liefert Temperatur, Luftfeuchtigkeit, Luftdruck und Wind, wenn der Sensor fehlt, und den vorhergesagten Regen.',
+    h_wind_speed: 'Erwartet eine Geschwindigkeit, zum Beispiel in km/h. Manche Geräte nennen sie „Windstärke“. Die Windstärke nach Beaufort berechnet die Karte daraus.',
     h_rain_total: 'Netatmo: „Niederschlagsmenge heute“ wählen.',
     h_rain_rate: 'Leer lassen, wenn es nur eine Regenmenge gibt: Dann zählt der Zuwachs der letzten Stunde.',
   },
@@ -47,7 +48,7 @@ const I18N = {
     h24: '24 hours', d3: '3 days', d7: '7 days', m1: '1 month', m3: '3 months', m6: '6 months', y1: '1 year', cmp: 'Compare years', table: 'Table', from: 'from', toDate: 'to date', cmpLine: 'Average per month. Tap a year to show or hide it.', cmpRain: 'Total per month. Tap a year to show or hide it.', cmpOne: 'So far there is data from one year only.', close: 'Close', more: 'Details in Home Assistant',
     min: 'Minimum', mean: 'Average', max: 'Maximum', total: 'Total', maxHour: 'wettest hour', max3h: 'wettest 3 hours', maxDay: 'wettest day', maxWeek: 'wettest week', maxMonth: 'wettest month',
     band: 'Line: average. Area: minimum to maximum.', bandGust: 'Line: average. Area: minimum to strongest gust.', since: 'Data only since', failed: 'The history could not be loaded',
-    today: 'l/m² today', in24: 'l/m² in 24 h', rate: 'mm/h', hum: 'humidity', gust: 'gusts', approx: '~',
+    today: 'l/m² today', in24: 'l/m² in 24 h', rate: 'mm/h', hum: 'humidity', bft: 'Force', gust: 'gusts', approx: '~',
     ago24: '24 h ago', ago12: '12 h ago', now: 'now', noHist: 'No history available', loading: 'Loading history',
     setup: 'Please choose entities in the editor', next: 'Next view', rain: 'Rain', dry: 'dry',
     ring: 'Climate ring', window: 'Through the window', day: 'Day landscape',
@@ -60,6 +61,7 @@ const I18N = {
     s_base: 'Basic values', s_rain: 'Rain gauge (optional)', s_wind: 'Wind and wind gauge', s_look: 'Display',
     m_day: 'the amount since midnight', m_counter: 'a running counter',
     h_weather: 'Provides temperature, humidity, air pressure and wind when the sensor is missing, and the forecast rain.',
+    h_wind_speed: 'Expects a speed, for example in km/h. The card works out the Beaufort force from it.',
     h_rain_total: 'Netatmo: choose “Precipitation today”.',
     h_rain_rate: 'Leave empty if there is only a rain amount: the increase of the last hour is used then.',
   },
@@ -68,7 +70,7 @@ const I18N = {
     h24: '24 heures', d3: '3 jours', d7: '7 jours', m1: '1 mois', m3: '3 mois', m6: '6 mois', y1: '1 an', cmp: 'Comparer les années', table: 'Tableau', from: 'dès le', toDate: 'à ce jour', cmpLine: 'Moyenne par mois. Toucher une année pour l’afficher ou la masquer.', cmpRain: 'Total par mois. Toucher une année pour l’afficher ou la masquer.', cmpOne: 'Pour l’instant, il n’y a des données que pour une seule année.', close: 'Fermer', more: 'Détails dans Home Assistant',
     min: 'Minimum', mean: 'Moyenne', max: 'Maximum', total: 'Total', maxHour: 'heure la plus pluvieuse', max3h: '3 heures les plus pluvieuses', maxDay: 'jour le plus pluvieux', maxWeek: 'semaine la plus pluvieuse', maxMonth: 'mois le plus pluvieux',
     band: 'Ligne : moyenne. Surface : du minimum au maximum.', bandGust: 'Ligne : moyenne. Surface : du minimum à la plus forte rafale.', since: 'Données disponibles depuis le', failed: 'Impossible de charger l’historique',
-    today: 'l/m² ce jour', in24: 'l/m² en 24 h', rate: 'mm/h', hum: 'humidité', gust: 'rafales', approx: 'env. ',
+    today: 'l/m² ce jour', in24: 'l/m² en 24 h', rate: 'mm/h', hum: 'humidité', bft: 'Force', gust: 'rafales', approx: 'env. ',
     ago24: 'il y a 24 h', ago12: 'il y a 12 h', now: 'maintenant', noHist: 'Aucun historique disponible', loading: 'Chargement de l’historique',
     setup: 'Choisissez les entités dans l’éditeur', next: 'Vue suivante', rain: 'Pluie', dry: 'sec',
     ring: 'Anneau climatique', window: 'À travers la vitre', day: 'Paysage du jour',
@@ -81,6 +83,7 @@ const I18N = {
     s_base: 'Valeurs de base', s_rain: 'Pluviomètre (facultatif)', s_wind: 'Vent et anémomètre', s_look: 'Affichage',
     m_day: 'la quantité depuis minuit', m_counter: 'un compteur continu',
     h_weather: 'Fournit la température, l’humidité, la pression et le vent si le capteur manque, ainsi que la pluie prévue.',
+    h_wind_speed: 'Attend une vitesse, par exemple en km/h. La carte en déduit la force Beaufort.',
     h_rain_total: 'Netatmo : choisir la quantité du jour (« Precipitation today »).',
     h_rain_rate: 'Laisser vide s’il n’y a qu’une quantité de pluie : l’augmentation de la dernière heure est alors utilisée.',
   },
@@ -89,7 +92,7 @@ const I18N = {
     h24: '24時間', d3: '3日', d7: '7日', m1: '1か月', m3: '3か月', m6: '6か月', y1: '1年', cmp: '年ごとの比較', table: '表', from: '開始:', toDate: '今日まで', cmpLine: '月ごとの平均。年をタップすると表示を切り替えます。', cmpRain: '月ごとの合計。年をタップすると表示を切り替えます。', cmpOne: 'まだ1年分のデータしかありません。', close: '閉じる', more: 'Home Assistant の詳細',
     min: '最小', mean: '平均', max: '最大', total: '合計', maxHour: '最多の1時間', max3h: '最多の3時間', maxDay: '最多の日', maxWeek: '最多の週', maxMonth: '最多の月',
     band: '線:平均。面:最小から最大。', bandGust: '線:平均。面:最小から最大瞬間風速。', since: 'データの開始日:', failed: '履歴を読み込めませんでした',
-    today: 'L/m² 今日', in24: 'L/m² 24時間', rate: 'mm/h', hum: '湿度', gust: '突風', approx: '約',
+    today: 'L/m² 今日', in24: 'L/m² 24時間', rate: 'mm/h', hum: '湿度', bft: '風力', gust: '突風', approx: '約',
     ago24: '24時間前', ago12: '12時間前', now: '現在', noHist: '履歴がありません', loading: '履歴を読み込み中',
     setup: 'エディターでエンティティを選んでください', next: '次の表示', rain: '雨', dry: '雨なし',
     ring: '気候リング', window: '窓ごしの眺め', day: '一日の風景',
@@ -102,6 +105,7 @@ const I18N = {
     s_base: '基本の値', s_rain: '雨量計(任意)', s_wind: '風と風速計', s_look: '表示',
     m_day: '午前0時からの雨量', m_counter: '累積カウンター',
     h_weather: 'センサーがない場合の気温、湿度、気圧、風と、予報の降水量に使います。',
+    h_wind_speed: 'km/h などの風速のセンサーを選びます。ビューフォート風力階級はカードが計算します。',
     h_rain_total: 'Netatmo の場合は今日の降水量(Precipitation today)を選びます。',
     h_rain_rate: '雨量のセンサーしかない場合は空欄にします。直近1時間の増加分を使います。',
   },
@@ -120,6 +124,9 @@ const num = (x) => { if (x === null || x === undefined || x === '') return null;
 const toC = (v, u) => (v === null ? null : /F/.test(u || '') ? (v - 32) / 1.8 : u === 'K' ? v - 273.15 : v);
 const WIND = { 'km/h': 1, 'm/s': 3.6, mph: 1.609344, kn: 1.852, 'ft/s': 1.09728 };
 const toKmh = (v, u) => (v === null ? null : u === 'Beaufort' ? 3.01 * v ** 1.5 : v * (WIND[u] || 1));
+/* Windstärke nach Beaufort aus km/h, ganze km/h wie in der Tabelle des Deutschen Wetterdienstes */
+const BFT = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118];
+const toBft = (v) => BFT.filter((x) => Math.round(v) >= x).length;
 const toMm = (v, u) => (v === null ? null : v * (/^in/.test(u || '') ? 25.4 : /^cm/.test(u || '') ? 10 : 1));
 const toMmh = (v, u) => (v === null ? null : toMm(v, u) * (/\/\s*d/.test(u || '') ? 1 / 24 : /\/\s*min/.test(u || '') ? 60 : 1));
 const HPA = { hPa: 1, mbar: 1, Pa: 0.01, kPa: 10, bar: 1000, inHg: 33.8639, mmHg: 1.333224, psi: 68.94757 };
@@ -635,7 +642,7 @@ class HistoryPanel {
     const d = this.data; const L = this.L; const sum = this.el.querySelector('.sum');
     const [r, g, b] = (getComputedStyle(this.el).color.match(/[\d.]+/g) || [255, 255, 255]).map(Number);
     this.col = YCOL[r + g + b > 380 ? 'dark' : 'light'];
-    sum.innerHTML = d.years.map((x, i) => `<button type="button" class="yr" data-i="${i}"><i style="background:${this.col[x.slot]}"></i><b>${x.y}</b> ${this.num(this.show(x.all))} ${this.unit()}<small>${x.from ? `${L.from} ${this.time(x.from, { day: 'numeric', month: 'short' })}` : x.run ? L.toDate : d.bars ? L.total : L.mean}</small></button>`).join('');
+    sum.innerHTML = d.years.map((x, i) => `<button type="button" class="yr" data-i="${i}"><i style="background:${this.col[x.slot]}"></i><b>${x.y}</b> ${this.num(this.show(x.all))} ${this.unit()}<small>${x.from ? `${L.from} ${this.time(x.from, { day: 'numeric', month: 'short' })}` : x.run ? L.toDate : d.bars ? L.total : L.mean}${this.bft(this.show(x.all))}</small></button>`).join('');
     sum.querySelectorAll('.yr').forEach((e) => {
       const i = Number(e.dataset.i);
       const set = () => e.setAttribute('aria-pressed', String(this.shown(i)));
@@ -728,6 +735,9 @@ class HistoryPanel {
     return new Intl.NumberFormat(LOCALE[this.card._lang], { minimumFractionDigits: m, maximumFractionDigits: m, useGrouping: this.src.role !== 'p' }).format(v).replace(/^-(?=0([.,]0*)?$)/, '').replace('-', '−');
   }
 
+  /** Windstärke zu einem Wert in der angezeigten Einheit, sonst leer */
+  bft(v) { return this.src.role === 'w' ? ` · Bft ${toBft(v * WIND[this.card._config.wind_unit])}` : ''; }
+
   time(ms, o) { return new Intl.DateTimeFormat(LOCALE[this.card._lang], o).format(new Date(ms)); }
 
   info(text) { const e = this.el.querySelector('.info'); e.textContent = text; e.hidden = !text; }
@@ -787,7 +797,8 @@ class HistoryPanel {
       sum.innerHTML = cell(L.total, this.num(total)) + cell({ hour: L.maxHour, h3: L.max3h, day: L.maxDay, week: L.maxWeek, month: L.maxMonth }[d.unit], this.num(Math.max(...pts.map((p) => p.v))));
     } else {
       const wsum = pts.reduce((a, p) => a + (p.b - p.a), 0);
-      sum.innerHTML = cell(L.min, this.num(Math.min(...pts.map((p) => (p.lo === null ? p.v : p.lo))))) + cell(L.mean, this.num(pts.reduce((a, p) => a + p.v * (p.b - p.a), 0) / wsum)) + cell(L.max, this.num(Math.max(...pts.map((p) => (p.hi === null ? p.v : p.hi)))));
+      const val = (k, v) => cell(k + this.bft(v), this.num(v));
+      sum.innerHTML = val(L.min, Math.min(...pts.map((p) => (p.lo === null ? p.v : p.lo)))) + val(L.mean, pts.reduce((a, p) => a + p.v * (p.b - p.a), 0) / wsum) + val(L.max, Math.max(...pts.map((p) => (p.hi === null ? p.v : p.hi))));
     }
     const start = d.first ? Math.max(d.first, from) : pts[0].a;
     const late = start - from > Math.max(1.5 * (pts[0].b - pts[0].a), HOUR);
@@ -817,11 +828,11 @@ class HistoryPanel {
     if (d.years) {
       add('small', this.time(+new Date(2026, p.m, 15), { month: 'long' }));
       p.rows.forEach((x) => {
-        const q = x.m[p.m]; add('span', ''); const e = tip.lastChild; const k = document.createElement('i'); k.style.background = this.col[x.slot]; const v = document.createElement('b'); v.textContent = `${this.num(this.show(q.v))} ${this.unit()}`;
+        const q = x.m[p.m]; add('span', ''); const e = tip.lastChild; const k = document.createElement('i'); k.style.background = this.col[x.slot]; const v = document.createElement('b'); v.textContent = `${this.num(this.show(q.v))} ${this.unit()}${this.bft(this.show(q.v))}`;
         e.className = 'row'; e.append(k, v, ` ${x.y}`);
       });
     } else {
-      add('b', `${this.num(p.v)} ${this.unit()}`);
+      add('b', `${this.num(p.v)} ${this.unit()}${this.bft(p.v)}`);
       if (d.band && p.lo !== null && p.hi !== null) add('span', `${this.num(p.lo)} – ${this.num(p.hi)} ${this.unit()}`);
       add('small', when());
     }
@@ -1211,6 +1222,7 @@ class WeatherCard extends HTMLElement {
       s24: ca('s') + f(V.s24, 1),
       w: wu(V.w),
       wu: c.wind_unit + (V.d === null ? '' : ` ${L.card[Math.round(V.d / 45) % 8]}`),
+      bf: V.w === null || V.w === undefined ? '' : `${L.bft} ${toBft(V.w)}`,
       g: V.g === null ? '' : `${L.gust} ${wu(V.g)}`,
     };
     this.shadowRoot.querySelectorAll('[data-v]').forEach((e) => { const x = text[e.dataset.v]; if (e.textContent !== x) e.textContent = x; });
@@ -1254,12 +1266,12 @@ class WeatherCard extends HTMLElement {
     const L = I18N[this._lang];
     this._sc = makeScenes({ card: [L.card[0], L.card[2], L.card[4], L.card[6]], ago24: L.ago24, ago12: L.ago12, now: L.now });
     const val = (role, inner, cls = '') => `<button type="button" class="v ${cls}" data-role="${role}">${inner}</button>`;
-    const strip = (sum, unit) => `<div class="strip">${val('r', '<b data-v="r"></b><small data-v="ru"></small>')}${val('s', `<b data-v="${sum}"></b><small>${unit}</small>`)}${val('h', `<b data-v="h"></b><small>${L.hum}</small>`)}${val('w', `<b><span class="arr">${ARROW}</span><span data-v="w"></span></b><small data-v="wu"></small>`)}</div>`;
+    const strip = (sum, unit) => `<div class="strip">${val('r', '<b data-v="r"></b><small data-v="ru"></small>')}${val('s', `<b data-v="${sum}"></b><small>${unit}</small>`)}${val('h', `<b data-v="h"></b><small>${L.hum}</small>`)}${val('w', `<b><span class="arr">${ARROW}</span><span data-v="w"></span></b><small data-v="wu"></small><small data-v="bf"></small>`)}</div>`;
     const press = val('p', `<span data-v="p"></span><span class="tr3">${ARROW}</span>`, 'pr');
     const html = {
       ring: `${val('t', '<span data-v="t"></span>', 'mid')}${press}
         ${val('r', '<b data-v="r"></b><small data-v="ru"></small>', 'tl')}${val('s', `<b data-v="s"></b><small>${L.today}</small>`, 'tr')}
-        ${val('h', `<b data-v="h"></b><small>${L.hum}</small>`, 'bl')}${val('w', '<b data-v="w"></b><small data-v="wu"></small><small data-v="g"></small>', 'br')}`,
+        ${val('h', `<b data-v="h"></b><small>${L.hum}</small>`, 'bl')}${val('w', '<b data-v="w"></b><small data-v="wu"></small><small data-v="bf"></small><small data-v="g"></small>', 'br')}`,
       window: `${val('t', '<span data-v="t"></span>', 'pane')}${press}${strip('s', L.today)}`,
       day: `<div class="top"><div>${val('t', '<b data-v="t"></b>', 'dt')}${press}</div>${strip('s24', L.in24)}</div>`,
     };
@@ -1384,7 +1396,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:8p
 .ring .tl{left:16px;top:12px}.ring .tr{right:16px;top:12px;text-align:right}
 .ring .bl{left:16px;bottom:12px;color:#8fd0f8}.ring .br{right:16px;bottom:12px;text-align:right;color:#ffd45c}
 .window .pane{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:300;font-size:min(30cqh,21cqw);line-height:1;letter-spacing:-.02em;white-space:nowrap}
-.strip{display:flex;justify-content:space-between;gap:8px;flex:1}.strip b{font-size:clamp(15px,min(6.4cqh,4.6cqw),24px)}
+.strip{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex:1}.strip b{font-size:clamp(15px,min(6.4cqh,4.6cqw),24px)}
 .window .strip{position:absolute;left:18px;right:18px;bottom:max(12px,5cqh)}
 .day .top{position:absolute;left:16px;right:16px;top:10px;display:flex;align-items:flex-start;gap:min(20px,3.5cqw)}
 .day .dt b{font-size:clamp(22px,min(11.5cqh,7.6cqw),44px)}

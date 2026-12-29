@@ -1,6 +1,6 @@
 # Weather Card by Lutarym
 
-Version 1.5.0
+Version 1.6.0
 
 **English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -22,6 +22,7 @@ The scene moves with the measured values: rain falls harder, the water rises, tr
 - Day landscape (`day`): the past 24 hours, with a hill for the temperature, bars for the rain per hour, a dotted line for the air pressure and arrows for the wind
 - Air pressure with its tendency over 3 hours: the arrow points up or down from a change of 1 hPa
 - Rain amount in l/m² and precipitation in mm/h (1 mm of rain is 1 litre per square metre)
+- Wind as speed, direction, gusts and Beaufort force
 - Rain gauge and wind gauge are optional. A weather entity can stand in for missing sensors
 - Tapping a value opens its history: 24 hours, 3 days, 7 days, 1 month, 3 months, 6 months or 1 year
 - Compare years: the history also shows up to 8 calendar years side by side, month by month, as average or as rain total. Each year can be shown or hidden, and there is a table

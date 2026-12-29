@@ -1,6 +1,6 @@
 # Weather Card by Lutarym
 
-Version 1.5.0
+Version 1.6.0
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
 
@@ -22,6 +22,7 @@ La scène suit les valeurs mesurées : la pluie s’intensifie, l’eau monte, l
 - Paysage du jour (`day`) : les dernières 24 heures, avec une colline pour la température, des barres pour la pluie par heure, une ligne pointillée pour la pression et des flèches pour le vent
 - Pression atmosphérique avec tendance sur 3 heures : la flèche monte ou descend à partir d’une variation de 1 hPa
 - Quantité de pluie en l/m² et précipitations en mm/h (1 mm de pluie correspond à 1 litre par mètre carré)
+- Vent en vitesse, direction, rafales et force Beaufort
 - Pluviomètre et anémomètre facultatifs. Une entité météo peut remplacer les capteurs manquants
 - Toucher une valeur ouvre son historique : 24 heures, 3 jours, 7 jours, 1 mois, 3 mois, 6 mois ou 1 an
 - Comparaison des années : l’historique montre aussi jusqu’à 8 années civiles côte à côte, mois par mois, en moyenne ou en total de pluie. Chaque année peut être affichée ou masquée, et un tableau est disponible

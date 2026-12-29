@@ -1,6 +1,6 @@
 # Weather Card by Lutarym
 
-Version 1.5.0
+Version 1.6.0
 
 [English](README.md) · **Deutsch** · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -22,6 +22,7 @@ Die Szene bewegt sich mit den Messwerten: Regen fällt dichter, das Wasser steig
 - Tageslandschaft (`day`): die letzten 24 Stunden, mit einem Hügel für die Temperatur, Balken für den Regen je Stunde, einer gepunkteten Linie für den Luftdruck und Pfeilen für den Wind
 - Luftdruck mit Tendenz über 3 Stunden: Ab 1 hPa Änderung zeigt der Pfeil nach oben oder unten
 - Regenmenge in l/m² und Niederschlag in mm/h (1 mm Regen ist 1 Liter pro Quadratmeter)
+- Wind als Geschwindigkeit, Richtung, Böen und Windstärke nach Beaufort
 - Regenmesser und Windmesser sind optional. Eine Wetter-Entität kann fehlende Sensoren ersetzen
 - Antippen eines Werts öffnet seinen Verlauf: 24 Stunden, 3 Tage, 7 Tage, 1 Monat, 3 Monate, 6 Monate oder 1 Jahr
 - Jahresvergleich: Der Verlauf stellt bis zu 8 Kalenderjahre Monat für Monat nebeneinander, als Mittelwert oder als Regensumme. Jedes Jahr lässt sich ein- und ausblenden, dazu gibt es eine Tabelle

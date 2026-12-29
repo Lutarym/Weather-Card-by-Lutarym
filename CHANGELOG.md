@@ -4,6 +4,10 @@
 
 ## English
 
+### v1.6.0
+
+- New: wind force on the Beaufort scale in all views and in the history
+
 ### v1.5.0
 
 - New: compare up to 8 years in the history, month by month
@@ -39,6 +43,10 @@
 - First version with climate ring, through the window and day landscape
 
 ## Deutsch
+
+### v1.6.0
+
+- Neu: Windstärke nach Beaufort in allen Ansichten und in den Verläufen
 
 ### v1.5.0
 
@@ -77,6 +85,10 @@
 
 ## Français
 
+### v1.6.0
+
+- Nouveau : force du vent sur l’échelle de Beaufort dans toutes les vues et dans l’historique
+
 ### v1.5.0
 
 - Nouveau : comparaison de 8 années au maximum dans l’historique, mois par mois
@@ -112,6 +124,10 @@
 - Première version avec anneau climatique, vue à travers la vitre et paysage du jour
 
 ## 日本語
+
+### v1.6.0
+
+- 新機能:すべての表示と履歴にビューフォート風力階級を追加
 
 ### v1.5.0
 
