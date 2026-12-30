@@ -1,6 +1,6 @@
 # Weather Card by Lutarym
 
-Version 1.7.0
+Version 1.8.0
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **日本語**
 
@@ -98,6 +98,7 @@ weather: weather.home
 | `wind_direction` |  | 風向。度数または方位(例:`SW`) |
 | `wind_unit` | `km/h` | 表示単位:`km/h`、`m/s`、`kn`、`mph` |
 | `language` | `auto` | `auto`、`en`、`de`、`fr`、`ja` |
+| `show_forecast` | `true` | 気候リングの下に予報を表示します。カードの高さが260ピクセル以上必要です |
 | `tap_switch` | `true` | タップで表示を切り替え |
 | `return_after` | `60` | メイン表示に戻るまでの秒数、0 = 戻らない |
 | `height` | 自動 | 固定の高さ(ピクセル) |
@@ -109,7 +110,7 @@ weather: weather.home
 - **今日:** `rain_total`。ない場合は午前0時からの `rain_rate` から計算し、「約」を付けて表示します。どちらもない場合は「–」です
 - **一日の風景:** 午前0時からの雨量ではなく、過去24時間の合計を表示します
 - **アニメーション:** `rain_total` だけの場合、画面の雨は直近30分に合わせるため、1時間の値より早く止みます
-- **予報:** `weather` のエンティティの1時間ごとの値です。空欄の場合、1時間ごとの予報がある最初の天気エンティティを使います。体感温度が提供されない場合は、気温、湿度、風から計算します(オーストラリア気象局と同じ Steadman の式)
+- **予報:** `weather` のエンティティの1時間ごとの値です。空欄の場合、1時間ごとの予報がある最初の天気エンティティを使います。1日ごとの値しかない場合はそれを表示します。体感温度が提供されない場合は、気温、湿度、風から計算します(オーストラリア気象局と同じ Steadman の式)
 - **履歴:** 24時間までは recorder、それより長い期間は長期統計を使います。長期統計は `state_class` のあるセンサーだけにあり、Home Assistant が記録を始めた日からのデータです。その他のセンサーと天気エンティティは recorder に残っている分だけ表示します(初期設定は10日)
 - **Netatmo:** `rain_total` には今日の降水量(Precipitation today)を選び、`rain_rate` は空欄にします。「Precipitation」は直近の測定間隔の量だけで、1時間あたりの値ではありません。直近1時間のセンサー(Precipitation last hour)は `rain_rate` に使えますが、Home Assistant では初期状態で無効です
 

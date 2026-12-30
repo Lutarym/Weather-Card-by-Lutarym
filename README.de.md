@@ -1,6 +1,6 @@
 # Weather Card by Lutarym
 
-Version 1.7.0
+Version 1.8.0
 
 [English](README.md) · **Deutsch** · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -98,6 +98,7 @@ weather: weather.home
 | `wind_direction` |  | Windrichtung in Grad oder als Himmelsrichtung (zum Beispiel `SW`) |
 | `wind_unit` | `km/h` | Einheit der Anzeige: `km/h`, `m/s`, `kn` oder `mph` |
 | `language` | `auto` | `auto`, `en`, `de`, `fr` oder `ja` |
+| `show_forecast` | `true` | Zeigt die Vorhersage unten im Klimaring. Braucht mindestens 260 Pixel Kartenhöhe |
 | `tap_switch` | `true` | Antippen wechselt die Ansicht |
 | `return_after` | `60` | Sekunden bis zur Rückkehr zur Hauptansicht, 0 = nie |
 | `height` | automatisch | Feste Höhe in Pixel |
@@ -109,7 +110,7 @@ weather: weather.home
 - **Heute:** `rain_total`. Fehlt er, aus `rain_rate` seit Mitternacht berechnet, gekennzeichnet mit „ca.“. Fehlen beide, steht dort „–“
 - **Tageslandschaft:** zeigt die Summe der letzten 24 Stunden, nicht die Menge seit Mitternacht
 - **Szene:** Gibt es nur `rain_total`, richtet sich der Regen im Bild nach den letzten 30 Minuten und hört damit früher auf als der Stundenwert
-- **Vorhersage:** Stundenwerte der Entität in `weather`. Ist sie leer, nimmt die Karte die erste Wetter-Entität mit stündlicher Vorhersage. Liefert der Dienst keine gefühlte Temperatur, berechnet die Karte sie aus Temperatur, Luftfeuchtigkeit und Wind (Formel nach Steadman, wie beim australischen Wetterdienst)
+- **Vorhersage:** Stundenwerte der Entität in `weather`. Ist sie leer, nimmt die Karte die erste Wetter-Entität mit stündlicher Vorhersage. Gibt es nur Tageswerte, zeigt sie diese. Liefert der Dienst keine gefühlte Temperatur, berechnet die Karte sie aus Temperatur, Luftfeuchtigkeit und Wind (Formel nach Steadman, wie beim australischen Wetterdienst)
 - **Verlauf:** bis 24 Stunden aus dem Recorder, darüber aus der Langzeitstatistik. Diese gibt es nur für Sensoren mit `state_class` und erst ab dem Tag, an dem Home Assistant sie aufzeichnet. Andere Sensoren und die Wetter-Entität zeigen, was der Recorder noch enthält (ab Werk 10 Tage)
 - **Netatmo:** Für `rain_total` „Niederschlagsmenge heute“ wählen und `rain_rate` leer lassen. Der Sensor „Niederschlagsmenge“ meldet nur das letzte Messintervall und ist kein Wert pro Stunde. Der Sensor für die letzte Stunde passt zu `rain_rate`, ist in Home Assistant aber ab Werk deaktiviert
 

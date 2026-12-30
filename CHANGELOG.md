@@ -4,6 +4,14 @@
 
 ## English
 
+### v1.8.0
+
+- Changed: the editor has its own section for the forecast
+- New: the climate ring shows the forecast directly, tapping it opens the forecast view. Option `show_forecast`
+- New: weather entities without hourly values show the daily forecast
+- New: the visual editor shows the version of the card
+- Changed: suggested height in sections is now 6 rows
+
 ### v1.7.0
 
 - New: forecast for the next 24 hours with temperature, feels-like temperature, rain and wind, as its own view and in the chart of each value
@@ -47,6 +55,14 @@
 - First version with climate ring, through the window and day landscape
 
 ## Deutsch
+
+### v1.8.0
+
+- Geändert: Der Editor hat einen eigenen Bereich für die Vorhersage
+- Neu: Der Klimaring zeigt die Vorhersage direkt, Antippen öffnet die Ansicht Vorhersage. Option `show_forecast`
+- Neu: Wetter-Entitäten ohne Stundenwerte zeigen die Tagesvorhersage
+- Neu: Der visuelle Editor zeigt die Version der Karte
+- Geändert: Die vorgeschlagene Höhe in Abschnitten ist jetzt 6 Zeilen
 
 ### v1.7.0
 
@@ -93,6 +109,14 @@
 
 ## Français
 
+### v1.8.0
+
+- Modifié : l’éditeur a une section dédiée aux prévisions
+- Nouveau : l’anneau climatique affiche directement les prévisions, les toucher ouvre la vue Prévisions. Option `show_forecast`
+- Nouveau : les entités météo sans valeurs horaires affichent les prévisions du jour
+- Nouveau : l’éditeur visuel affiche la version de la carte
+- Modifié : la hauteur proposée dans les sections est désormais de 6 lignes
+
 ### v1.7.0
 
 - Nouveau : prévisions des prochaines 24 heures avec température, température ressentie, pluie et vent, dans une vue dédiée et dans le graphique des valeurs
@@ -136,6 +160,14 @@
 - Première version avec anneau climatique, vue à travers la vitre et paysage du jour
 
 ## 日本語
+
+### v1.8.0
+
+- 変更:エディターに予報専用の項目を追加
+- 新機能:気候リングに予報を直接表示し、タップすると予報の表示が開きます。オプション `show_forecast`
+- 新機能:1時間ごとの値がない天気エンティティでは1日の予報を表示します
+- 新機能:ビジュアルエディターにカードのバージョンを表示
+- 変更:セクションでの推奨の高さを6行にしました
 
 ### v1.7.0
 

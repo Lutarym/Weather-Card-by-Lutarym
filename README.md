@@ -1,6 +1,6 @@
 # Weather Card by Lutarym
 
-Version 1.7.0
+Version 1.8.0
 
 **English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -98,6 +98,7 @@ weather: weather.home
 | `wind_direction` |  | Wind direction in degrees or as a compass point (for example `SW`) |
 | `wind_unit` | `km/h` | Unit shown: `km/h`, `m/s`, `kn` or `mph` |
 | `language` | `auto` | `auto`, `en`, `de`, `fr` or `ja` |
+| `show_forecast` | `true` | Shows the forecast at the bottom of the climate ring. Needs a card height of at least 260 pixels |
 | `tap_switch` | `true` | Tapping switches the view |
 | `return_after` | `60` | Seconds until the main view returns, 0 = never |
 | `height` | automatic | Fixed height in pixels |
@@ -109,7 +110,7 @@ weather: weather.home
 - **Today:** `rain_total`. Without it, calculated from `rain_rate` since midnight, marked with “~”. Without both, “–” is shown
 - **Day landscape:** shows the sum of the past 24 hours, not the amount since midnight
 - **Scene:** with `rain_total` only, the rain in the picture follows the last 30 minutes, so it stops sooner than the hourly value
-- **Forecast:** hourly values of the entity in `weather`. If it is empty, the card uses the first weather entity with an hourly forecast. If the service does not supply a feels-like temperature, the card works it out from temperature, humidity and wind (Steadman formula of the Australian weather service)
+- **Forecast:** hourly values of the entity in `weather`. If it is empty, the card uses the first weather entity with an hourly forecast. If there are daily values only, it shows those. If the service does not supply a feels-like temperature, the card works it out from temperature, humidity and wind (Steadman formula of the Australian weather service)
 - **History:** up to 24 hours from the recorder, longer ranges from the long-term statistics. These exist only for sensors with a `state_class`, and only from the day Home Assistant started recording them. Other sensors and the weather entity show what the recorder still holds (10 days by default)
 - **Netatmo:** choose “Precipitation today” for `rain_total` and leave `rain_rate` empty. The sensor “Precipitation” only reports the latest measuring interval and is not a value per hour. “Precipitation last hour” suits `rain_rate`, but is disabled in Home Assistant by default
 

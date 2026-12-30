@@ -1,6 +1,6 @@
 # Weather Card by Lutarym
 
-Version 1.7.0
+Version 1.8.0
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
 
@@ -98,6 +98,7 @@ weather: weather.home
 | `wind_direction` |  | Direction du vent en degrés ou en point cardinal (par exemple `SW`) |
 | `wind_unit` | `km/h` | Unité affichée : `km/h`, `m/s`, `kn` ou `mph` |
 | `language` | `auto` | `auto`, `en`, `de`, `fr` ou `ja` |
+| `show_forecast` | `true` | Affiche les prévisions en bas de l’anneau climatique. La carte doit mesurer au moins 260 pixels de haut |
 | `tap_switch` | `true` | Toucher change de vue |
 | `return_after` | `60` | Secondes avant le retour à la vue principale, 0 = jamais |
 | `height` | automatique | Hauteur fixe en pixels |
@@ -109,7 +110,7 @@ weather: weather.home
 - **Aujourd’hui :** `rain_total`. À défaut, calcul à partir de `rain_rate` depuis minuit, signalé par « env. ». Sans les deux, « – » s’affiche
 - **Paysage du jour :** affiche la somme des dernières 24 heures, pas la quantité depuis minuit
 - **Scène :** avec `rain_total` seul, la pluie à l’image suit les 30 dernières minutes et s’arrête donc avant la valeur horaire
-- **Prévisions :** valeurs horaires de l’entité dans `weather`. Si elle est vide, la carte prend la première entité météo avec des prévisions horaires. Si le service ne fournit pas de température ressentie, la carte la calcule à partir de la température, de l’humidité et du vent (formule de Steadman, utilisée par le service météo australien)
+- **Prévisions :** valeurs horaires de l’entité dans `weather`. Si elle est vide, la carte prend la première entité météo avec des prévisions horaires. S’il n’existe que des valeurs journalières, elle les affiche. Si le service ne fournit pas de température ressentie, la carte la calcule à partir de la température, de l’humidité et du vent (formule de Steadman, utilisée par le service météo australien)
 - **Historique :** jusqu’à 24 heures depuis le recorder, au-delà depuis les statistiques à long terme. Elles n’existent que pour les capteurs avec `state_class`, à partir du jour où Home Assistant les enregistre. Les autres capteurs et l’entité météo montrent ce que le recorder conserve encore (10 jours par défaut)
 - **Netatmo :** choisir la quantité du jour (« Precipitation today ») pour `rain_total` et laisser `rain_rate` vide. Le capteur « Precipitation » n’indique que le dernier intervalle de mesure, pas une valeur par heure. Celui de la dernière heure (« Precipitation last hour ») convient à `rain_rate`, mais il est désactivé par défaut dans Home Assistant
 

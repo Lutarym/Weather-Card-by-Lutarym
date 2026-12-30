@@ -1,6 +1,6 @@
 /**
  * weather-card-by-lutarym.js
- * Version 1.7.0
+ * Version 1.8.0
  * Lovelace Custom Card für Home Assistant: Außenklima als animierte Szene.
  *
  * Ansichten: ring (Klimaring, Standard), window (Blick durchs Fenster),
@@ -10,7 +10,7 @@
  * Lizenz: GPL-3.0
  */
 (() => {
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 const TAG = 'weather-card-by-lutarym';
 const OLD_TAG = 'outdoor-klima-by-lutarym';
 const VIEWS = ['ring', 'forecast', 'window', 'day'];
@@ -22,7 +22,8 @@ const HISTORY_MS = 10 * 60e3;
  * ================================================================== */
 const I18N = {
   de: {
-    forecast: 'Vorhersage', fc: 'Vorhersage 24 Stunden', fcHead: 'Nächste 24 Stunden', feels: 'gefühlt', to: 'bis', fcRain: 'l/m² Regen', noFc: 'Keine stündliche Vorhersage verfügbar', fcLoad: 'Vorhersage wird geladen', fcNote: 'Gestrichelt: gefühlte Temperatur.',
+    today1: 'Heute', tomorrow: 'Morgen', fcShort: 'Vorhersage 24 h', f_show_forecast: 'Vorhersage im Klimaring zeigen',
+    forecast: 'Vorhersage', fc: 'Vorhersage 24 Stunden', fcHead: 'Nächste 24 Stunden', feels: 'gefühlt', to: 'bis', fcRain: 'l/m² Regen', noFc: 'Keine Vorhersage. Bitte eine Wetter-Entität einrichten', fcLoad: 'Vorhersage wird geladen', fcNote: 'Gestrichelt: gefühlte Temperatur.',
     t_t: 'Außentemperatur', t_h: 'Luftfeuchtigkeit', t_p: 'Luftdruck', t_w: 'Wind', t_s: 'Regenmenge', t_r: 'Niederschlag pro Stunde',
     h24: '24 Stunden', d3: '3 Tage', d7: '7 Tage', m1: '1 Monat', m3: '3 Monate', m6: '6 Monate', y1: '1 Jahr', cmp: 'Jahresvergleich', table: 'Tabelle', from: 'ab', toDate: 'bis heute', cmpLine: 'Mittelwert je Monat. Tippe auf ein Jahr, um es ein- oder auszublenden.', cmpRain: 'Summe je Monat. Tippe auf ein Jahr, um es ein- oder auszublenden.', cmpOne: 'Bisher gibt es nur Daten aus einem Jahr.', close: 'Schließen', more: 'Details in Home Assistant',
     min: 'Minimum', mean: 'Mittelwert', max: 'Maximum', total: 'Summe', maxHour: 'regenreichste Stunde', max3h: 'regenreichste 3 Stunden', maxDay: 'regenreichster Tag', maxWeek: 'regenreichste Woche', maxMonth: 'regenreichster Monat',
@@ -33,19 +34,20 @@ const I18N = {
     ring: 'Klimaring', window: 'Blick durchs Fenster', day: 'Tageslandschaft',
     card: ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'],
     f_view: 'Hauptansicht', f_tap_switch: 'Antippen wechselt die Ansicht', f_return_after: 'Zurück zur Hauptansicht nach (Sekunden, 0 = nie)',
-    f_temperature: 'Außentemperatur', f_humidity: 'Luftfeuchtigkeit', f_pressure: 'Luftdruck', up: 'steigend', flat: 'gleichbleibend', down: 'fallend', f_weather: 'Wetter-Entität (Ersatz für fehlende Sensoren)',
+    f_temperature: 'Außentemperatur', f_humidity: 'Luftfeuchtigkeit', f_pressure: 'Luftdruck', up: 'steigend', flat: 'gleichbleibend', down: 'fallend', f_weather: 'Wetter-Entität für die Vorhersage',
     f_rain: 'Regensensor (Regen ja/nein)', f_rain_rate: 'Niederschlag pro Stunde', f_rain_total: 'Regenmenge', f_rain_total_mode: 'Die Regenmenge ist',
     f_wind_speed: 'Windgeschwindigkeit', f_wind_gust: 'Böen', f_wind_direction: 'Windrichtung', f_wind_unit: 'Einheit für Wind',
     f_height: 'Feste Höhe in Pixel (leer = automatisch)', f_demo: 'Demo mit Beispielwetter', f_language: 'Sprache der Karte', auto: 'Automatisch',
     s_base: 'Grundwerte', s_rain: 'Regenmesser (optional)', s_wind: 'Wind und Windmesser', s_look: 'Darstellung',
     m_day: 'die Menge seit Mitternacht', m_counter: 'ein fortlaufender Zähler',
-    h_weather: 'Liefert die Vorhersage. Ersetzt außerdem Temperatur, Luftfeuchtigkeit, Luftdruck und Wind, wenn der Sensor fehlt. Leer: Die Vorhersage kommt von der ersten Wetter-Entität mit Stundenwerten.',
+    h_weather: 'Hier die Wetter-Entität wählen, auch wenn alle Sensoren eingetragen sind. Leer: Die Karte nimmt die erste, die eine Vorhersage liefert. Fehlende Sensoren für Temperatur, Luftfeuchtigkeit, Luftdruck und Wind ersetzt sie ebenfalls.',
     h_wind_speed: 'Erwartet eine Geschwindigkeit, zum Beispiel in km/h. Manche Geräte nennen sie „Windstärke“. Die Windstärke nach Beaufort berechnet die Karte daraus.',
     h_rain_total: 'Netatmo: „Niederschlagsmenge heute“ wählen.',
     h_rain_rate: 'Leer lassen, wenn es nur eine Regenmenge gibt: Dann zählt der Zuwachs der letzten Stunde.',
   },
   en: {
-    forecast: 'Forecast', fc: 'Forecast 24 hours', fcHead: 'Next 24 hours', feels: 'feels like', to: 'to', fcRain: 'l/m² rain', noFc: 'No hourly forecast available', fcLoad: 'Loading forecast', fcNote: 'Dashed: feels-like temperature.',
+    today1: 'Today', tomorrow: 'Tomorrow', fcShort: 'Forecast 24 h', f_show_forecast: 'Show the forecast in the climate ring',
+    forecast: 'Forecast', fc: 'Forecast 24 hours', fcHead: 'Next 24 hours', feels: 'feels like', to: 'to', fcRain: 'l/m² rain', noFc: 'No forecast. Please set up a weather entity', fcLoad: 'Loading forecast', fcNote: 'Dashed: feels-like temperature.',
     t_t: 'Outdoor temperature', t_h: 'Humidity', t_p: 'Air pressure', t_w: 'Wind', t_s: 'Rain amount', t_r: 'Precipitation per hour',
     h24: '24 hours', d3: '3 days', d7: '7 days', m1: '1 month', m3: '3 months', m6: '6 months', y1: '1 year', cmp: 'Compare years', table: 'Table', from: 'from', toDate: 'to date', cmpLine: 'Average per month. Tap a year to show or hide it.', cmpRain: 'Total per month. Tap a year to show or hide it.', cmpOne: 'So far there is data from one year only.', close: 'Close', more: 'Details in Home Assistant',
     min: 'Minimum', mean: 'Average', max: 'Maximum', total: 'Total', maxHour: 'wettest hour', max3h: 'wettest 3 hours', maxDay: 'wettest day', maxWeek: 'wettest week', maxMonth: 'wettest month',
@@ -56,19 +58,20 @@ const I18N = {
     ring: 'Climate ring', window: 'Through the window', day: 'Day landscape',
     card: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
     f_view: 'Main view', f_tap_switch: 'Tap switches the view', f_return_after: 'Back to the main view after (seconds, 0 = never)',
-    f_temperature: 'Outdoor temperature', f_humidity: 'Humidity', f_pressure: 'Air pressure', up: 'rising', flat: 'steady', down: 'falling', f_weather: 'Weather entity (stands in for missing sensors)',
+    f_temperature: 'Outdoor temperature', f_humidity: 'Humidity', f_pressure: 'Air pressure', up: 'rising', flat: 'steady', down: 'falling', f_weather: 'Weather entity for the forecast',
     f_rain: 'Rain sensor (rain yes/no)', f_rain_rate: 'Precipitation per hour', f_rain_total: 'Rain amount', f_rain_total_mode: 'The rain amount is',
     f_wind_speed: 'Wind speed', f_wind_gust: 'Gusts', f_wind_direction: 'Wind direction', f_wind_unit: 'Unit for wind',
     f_height: 'Fixed height in pixels (empty = automatic)', f_demo: 'Demo with sample weather', f_language: 'Card language', auto: 'Automatic',
     s_base: 'Basic values', s_rain: 'Rain gauge (optional)', s_wind: 'Wind and wind gauge', s_look: 'Display',
     m_day: 'the amount since midnight', m_counter: 'a running counter',
-    h_weather: 'Provides the forecast. Also stands in for temperature, humidity, air pressure and wind if the sensor is missing. Empty: the forecast comes from the first weather entity with hourly values.',
+    h_weather: 'Choose the weather entity here even if all sensors are set. Empty: the card takes the first one that supplies a forecast. It also stands in for missing temperature, humidity, air pressure and wind sensors.',
     h_wind_speed: 'Expects a speed, for example in km/h. The card works out the Beaufort force from it.',
     h_rain_total: 'Netatmo: choose “Precipitation today”.',
     h_rain_rate: 'Leave empty if there is only a rain amount: the increase of the last hour is used then.',
   },
   fr: {
-    forecast: 'Prévisions', fc: 'Prévisions 24 heures', fcHead: 'Prochaines 24 heures', feels: 'ressenti', to: 'à', fcRain: 'l/m² de pluie', noFc: 'Aucune prévision horaire disponible', fcLoad: 'Chargement des prévisions', fcNote: 'En pointillés : température ressentie.',
+    today1: 'Aujourd’hui', tomorrow: 'Demain', fcShort: 'Prévisions 24 h', f_show_forecast: 'Afficher les prévisions dans l’anneau climatique',
+    forecast: 'Prévisions', fc: 'Prévisions 24 heures', fcHead: 'Prochaines 24 heures', feels: 'ressenti', to: 'à', fcRain: 'l/m² de pluie', noFc: 'Pas de prévisions. Configurer une entité météo', fcLoad: 'Chargement des prévisions', fcNote: 'En pointillés : température ressentie.',
     t_t: 'Température extérieure', t_h: 'Humidité', t_p: 'Pression atmosphérique', t_w: 'Vent', t_s: 'Quantité de pluie', t_r: 'Précipitations par heure',
     h24: '24 heures', d3: '3 jours', d7: '7 jours', m1: '1 mois', m3: '3 mois', m6: '6 mois', y1: '1 an', cmp: 'Comparer les années', table: 'Tableau', from: 'dès le', toDate: 'à ce jour', cmpLine: 'Moyenne par mois. Toucher une année pour l’afficher ou la masquer.', cmpRain: 'Total par mois. Toucher une année pour l’afficher ou la masquer.', cmpOne: 'Pour l’instant, il n’y a des données que pour une seule année.', close: 'Fermer', more: 'Détails dans Home Assistant',
     min: 'Minimum', mean: 'Moyenne', max: 'Maximum', total: 'Total', maxHour: 'heure la plus pluvieuse', max3h: '3 heures les plus pluvieuses', maxDay: 'jour le plus pluvieux', maxWeek: 'semaine la plus pluvieuse', maxMonth: 'mois le plus pluvieux',
@@ -79,19 +82,20 @@ const I18N = {
     ring: 'Anneau climatique', window: 'À travers la vitre', day: 'Paysage du jour',
     card: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'],
     f_view: 'Vue principale', f_tap_switch: 'Toucher change de vue', f_return_after: 'Retour à la vue principale après (secondes, 0 = jamais)',
-    f_temperature: 'Température extérieure', f_humidity: 'Humidité', f_pressure: 'Pression atmosphérique', up: 'en hausse', flat: 'stable', down: 'en baisse', f_weather: 'Entité météo (remplace les capteurs manquants)',
+    f_temperature: 'Température extérieure', f_humidity: 'Humidité', f_pressure: 'Pression atmosphérique', up: 'en hausse', flat: 'stable', down: 'en baisse', f_weather: 'Entité météo pour les prévisions',
     f_rain: 'Détecteur de pluie (oui/non)', f_rain_rate: 'Précipitations par heure', f_rain_total: 'Quantité de pluie', f_rain_total_mode: 'La quantité de pluie est',
     f_wind_speed: 'Vitesse du vent', f_wind_gust: 'Rafales', f_wind_direction: 'Direction du vent', f_wind_unit: 'Unité du vent',
     f_height: 'Hauteur fixe en pixels (vide = automatique)', f_demo: 'Démo avec météo d’exemple', f_language: 'Langue de la carte', auto: 'Automatique',
     s_base: 'Valeurs de base', s_rain: 'Pluviomètre (facultatif)', s_wind: 'Vent et anémomètre', s_look: 'Affichage',
     m_day: 'la quantité depuis minuit', m_counter: 'un compteur continu',
-    h_weather: 'Fournit les prévisions. Remplace aussi la température, l’humidité, la pression et le vent si le capteur manque. Vide : les prévisions viennent de la première entité météo avec des valeurs horaires.',
+    h_weather: 'Choisir l’entité météo ici, même si tous les capteurs sont renseignés. Vide : la carte prend la première qui fournit des prévisions. Elle remplace aussi les capteurs de température, d’humidité, de pression et de vent manquants.',
     h_wind_speed: 'Attend une vitesse, par exemple en km/h. La carte en déduit la force Beaufort.',
     h_rain_total: 'Netatmo : choisir la quantité du jour (« Precipitation today »).',
     h_rain_rate: 'Laisser vide s’il n’y a qu’une quantité de pluie : l’augmentation de la dernière heure est alors utilisée.',
   },
   ja: {
-    forecast: '予報', fc: '24時間予報', fcHead: '今後24時間', feels: '体感', to: '〜', fcRain: 'L/m² 雨', noFc: '1時間ごとの予報がありません', fcLoad: '予報を読み込み中', fcNote: '破線:体感温度。',
+    today1: '今日', tomorrow: '明日', fcShort: '24時間予報', f_show_forecast: '気候リングに予報を表示',
+    forecast: '予報', fc: '24時間予報', fcHead: '今後24時間', feels: '体感', to: '〜', fcRain: 'L/m² 雨', noFc: '予報がありません。天気エンティティを設定してください', fcLoad: '予報を読み込み中', fcNote: '破線:体感温度。',
     t_t: '外気温', t_h: '湿度', t_p: '気圧', t_w: '風', t_s: '雨量', t_r: '1時間あたりの降水量',
     h24: '24時間', d3: '3日', d7: '7日', m1: '1か月', m3: '3か月', m6: '6か月', y1: '1年', cmp: '年ごとの比較', table: '表', from: '開始:', toDate: '今日まで', cmpLine: '月ごとの平均。年をタップすると表示を切り替えます。', cmpRain: '月ごとの合計。年をタップすると表示を切り替えます。', cmpOne: 'まだ1年分のデータしかありません。', close: '閉じる', more: 'Home Assistant の詳細',
     min: '最小', mean: '平均', max: '最大', total: '合計', maxHour: '最多の1時間', max3h: '最多の3時間', maxDay: '最多の日', maxWeek: '最多の週', maxMonth: '最多の月',
@@ -102,13 +106,13 @@ const I18N = {
     ring: '気候リング', window: '窓ごしの眺め', day: '一日の風景',
     card: ['北', '北東', '東', '南東', '南', '南西', '西', '北西'],
     f_view: 'メイン表示', f_tap_switch: 'タップで表示を切り替え', f_return_after: 'メイン表示に戻るまでの秒数(0 = 戻らない)',
-    f_temperature: '外気温', f_humidity: '湿度', f_pressure: '気圧', up: '上昇', flat: '横ばい', down: '下降', f_weather: '天気エンティティ(センサーがない場合の代わり)',
+    f_temperature: '外気温', f_humidity: '湿度', f_pressure: '気圧', up: '上昇', flat: '横ばい', down: '下降', f_weather: '予報に使う天気エンティティ',
     f_rain: '雨センサー(雨の有無)', f_rain_rate: '1時間あたりの降水量', f_rain_total: '雨量', f_rain_total_mode: '雨量の種類',
     f_wind_speed: '風速', f_wind_gust: '突風', f_wind_direction: '風向', f_wind_unit: '風速の単位',
     f_height: '固定の高さ(ピクセル、空欄 = 自動)', f_demo: 'サンプル天気のデモ', f_language: 'カードの言語', auto: '自動',
     s_base: '基本の値', s_rain: '雨量計(任意)', s_wind: '風と風速計', s_look: '表示',
     m_day: '午前0時からの雨量', m_counter: '累積カウンター',
-    h_weather: '予報に使います。センサーがない場合は気温、湿度、気圧、風も補います。空欄の場合、1時間ごとの予報がある最初の天気エンティティを使います。',
+    h_weather: 'センサーをすべて設定している場合も、ここで天気エンティティを選びます。空欄の場合、予報のある最初のエンティティを使います。気温、湿度、気圧、風のセンサーがない場合の代わりにもなります。',
     h_wind_speed: 'km/h などの風速のセンサーを選びます。ビューフォート風力階級はカードが計算します。',
     h_rain_total: 'Netatmo の場合は今日の降水量(Precipitation today)を選びます。',
     h_rain_rate: '雨量のセンサーしかない場合は空欄にします。直近1時間の増加分を使います。',
@@ -425,6 +429,23 @@ function hoursOf(list, at, now) {
   const row = (k, n = 25) => Array.from({ length: n }, (_, i) => val(k, from + i * HOUR));
   const F = { from, t: row('t'), f: row('f'), h: row('h'), w: row('w'), g: row('g'), d: row('d'), p: row('p'), r: Array.from({ length: 24 }, (_, i) => rain(from + i * HOUR)) };
   return F.t.some((x) => x !== null) ? F : null;
+}
+
+/* Dienste ohne Stundenwerte: heutiger Tag aus der Tagesvorhersage, sonst der nächste. */
+function dayOf(list, at, now) {
+  const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
+  const L = (list || []).filter((x) => +new Date(x.datetime) >= +d0 - 12 * HOUR && num(x.temperature) !== null).sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+  const same = (x, off) => { const a = new Date(x.datetime); const b = new Date(now); b.setDate(b.getDate() + off); return a.toDateString() === b.toDateString(); };
+  const off = L.some((x) => same(x, 0)) ? 0 : 1;
+  const D = L.filter((x) => same(x, off));   // bei Tag- und Nachtwerten zwei Einträge
+  if (!D.length) return null;
+  const ext = (g) => { const v = D.flatMap(g).filter((x) => x !== null); return v.length ? [Math.min(...v), Math.max(...v)] : [null, null]; };
+  const w = ext((x) => [toKmh(num(x.wind_speed), at.wind_speed_unit)])[1];
+  const feel = (t, x) => feelsLike(t, num(x.humidity), toKmh(num(x.wind_speed), at.wind_speed_unit));
+  const r = D.map((x) => toMm(num(x.precipitation), at.precipitation_unit)).filter((x) => x !== null);
+  return { off, t: ext((x) => [toC(num(x.temperature), at.temperature_unit), toC(num(x.templow), at.temperature_unit)]),
+    f: ext((x) => (num(x.apparent_temperature) !== null ? [toC(num(x.apparent_temperature), at.temperature_unit)] : [feel(toC(num(x.temperature), at.temperature_unit), x), feel(toC(num(x.templow), at.temperature_unit), x)])),
+    w, g: ext((x) => [toKmh(num(x.wind_gust_speed), at.wind_speed_unit)])[1], r: r.length ? r.reduce((a, b) => a + b, 0) : null };
 }
 
 /* ================================================================== *
@@ -967,7 +988,10 @@ class WeatherCard extends HTMLElement {
           { name: 'temperature', selector: ent('sensor', 'temperature') },
           { name: 'humidity', selector: ent('sensor', 'humidity') },
           { name: 'pressure', selector: { entity: { filter: [{ domain: 'sensor', device_class: ['atmospheric_pressure', 'pressure'] }] } } },
+        ], true),
+        sect('forecast', [
           { name: 'weather', selector: ent('weather') },
+          { name: 'show_forecast', selector: { boolean: {} } },
         ], true),
         sect('s_rain', [
           { name: 'rain', selector: ent('binary_sensor') },
@@ -990,7 +1014,7 @@ class WeatherCard extends HTMLElement {
         ]),
       ],
       computeLabel: (s) => L[`f_${s.name}`],
-      computeHelper: (s) => L[`h_${s.name}`],
+      computeHelper: (s) => (s.name === 'demo' ? `Version ${VERSION}` : L[`h_${s.name}`]),
     };
   }
 
@@ -1002,7 +1026,7 @@ class WeatherCard extends HTMLElement {
   setConfig(config) {
     if (!config || typeof config !== 'object') throw new Error('Invalid configuration');
     if (config.view && !VIEWS.includes(config.view)) throw new Error(`view: ${VIEWS.join(' | ')}`);
-    this._config = { view: 'ring', tap_switch: true, return_after: 60, wind_unit: 'km/h', rain_total_mode: 'day', ...config };
+    this._config = { view: 'ring', tap_switch: true, show_forecast: true, return_after: 60, wind_unit: 'km/h', rain_total_mode: 'day', ...config };
     if (!WIND[this._config.wind_unit]) this._config.wind_unit = 'km/h';
     this._view = this._config.view;
     this._ser = {};
@@ -1031,11 +1055,11 @@ class WeatherCard extends HTMLElement {
 
   get layout() { return this._layout; }
 
-  getCardSize() { return Math.ceil((this._config && this._config.height ? this._config.height : 300) / 50); }
+  getCardSize() { return Math.ceil((this._config && this._config.height ? this._config.height : 360) / 50); }
 
   getGridOptions() {
     const h = this._config && this._config.height;
-    return { columns: 6, rows: h ? Math.max(3, Math.round((h + 8) / 64)) : 5, min_columns: 4, max_columns: 12, min_rows: 3 };
+    return { columns: 6, rows: h ? Math.max(3, Math.round((h + 8) / 64)) : this._config && this._config.show_forecast === false ? 5 : 6, min_columns: 4, max_columns: 12, min_rows: 3 };
   }
 
   connectedCallback() {
@@ -1126,25 +1150,33 @@ class WeatherCard extends HTMLElement {
       this._histTimer = setInterval(() => { this._loadHistory(); this._update(); }, HISTORY_MS);
       this._loadHistory();
     }
-    const id = this._fc ? null : this._fcEntity();
-    if (id && this._hass.connection) {
-      const tok = { id };
-      this._fc = tok;
-      this._hass.connection.subscribeMessage((ev) => { if (this._fc === tok) { this._forecast = ev.forecast || []; this._update(); } },
-        { type: 'weather/subscribe_forecast', forecast_type: 'hourly', entity_id: id })
-        .then((un) => { if (this._fc === tok) tok.un = un; else un(); })
-        .catch(() => { if (this._fc === tok) { this._forecast = []; this._update(); } });   // Dienst ohne stündliche Vorhersage
-    }
+    const src = this._fc ? null : this._fcEntity();
+    if (src && this._hass.connection) this._subscribe(src.id, src.type);
   }
 
-  /** Quelle der Vorhersage: die eingestellte Wetter-Entität, sonst die erste mit Stundenwerten. */
+  _subscribe(id, type) {
+    const tok = { id, type };
+    this._fc = tok;
+    this._hass.connection.subscribeMessage((ev) => { if (this._fc === tok) { this._forecast = ev.forecast || []; this._update(); } },
+      { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: id })
+      .then((un) => { if (this._fc === tok) tok.un = un; else un(); })
+      .catch(() => {
+        if (this._fc !== tok) return;
+        if (type === 'hourly') this._subscribe(id, 'daily');   // Dienst ohne stündliche Vorhersage
+        else { this._forecast = []; this._update(); }
+      });
+  }
+
+  /** Quelle der Vorhersage: die eingestellte Wetter-Entität, sonst die erste mit Stundenwerten, sonst mit Tageswerten. */
   _fcEntity() {
     const S = this._hass.states; const own = this._config.weather;
-    const hourly = (id) => !!S[id] && (Number((S[id].attributes || {}).supported_features) & 2) === 2;
-    if (own && (hourly(own) || !S[own] || (S[own].attributes || {}).supported_features === undefined)) return own;
+    const bits = (id) => Number((S[id].attributes || {}).supported_features) || 0;
+    const type = (id) => (bits(id) & 2 ? 'hourly' : bits(id) & 1 ? 'daily' : bits(id) & 4 ? 'twice_daily' : null);
+    if (own && (!S[own] || (S[own].attributes || {}).supported_features === undefined || type(own))) return { id: own, type: (S[own] && type(own)) || 'hourly' };
     if (this._fcSeen && Date.now() - this._fcSeen < 30e3) return null;   // nicht bei jeder Änderung alles durchsuchen
     this._fcSeen = Date.now();
-    return Object.keys(S).filter((id) => id.startsWith('weather.') && hourly(id)).sort()[0] || null;
+    const all = Object.keys(S).filter((id) => id.startsWith('weather.')).sort().map((id) => ({ id, type: type(id) }));
+    return all.find((x) => x.type === 'hourly') || all.find((x) => x.type) || null;
   }
 
   /** Stundenwerte der Vorhersage, im Demomodus Beispielwerte */
@@ -1157,7 +1189,12 @@ class WeatherCard extends HTMLElement {
         r: Array.from({ length: 24 }, (_, i) => (d.r ? d.r * Math.max(0, Math.sin(i * 0.5 + 1.2)) * 0.6 : 0)) };
     }
     const st = this._fc && this._hass.states[this._fc.id];
-    return hoursOf(this._forecast, (st && st.attributes) || {}, Date.now());
+    return this._fc && this._fc.type !== 'hourly' ? null : hoursOf(this._forecast, (st && st.attributes) || {}, Date.now());
+  }
+
+  _today() {
+    const st = this._fc && this._hass.states[this._fc.id];
+    return this._config.demo || !this._fc || this._fc.type === 'hourly' ? null : dayOf(this._forecast, (st && st.attributes) || {}, Date.now());
   }
 
   _stopFeeds() {
@@ -1239,7 +1276,7 @@ class WeatherCard extends HTMLElement {
         V.r = hist ? riseOf(total, now - HOUR, now) : null;
         soon = hist ? riseOf(total, now - HOUR / 2, now) * 2 : null;   // Szene: regnet es noch?
       }
-      else if (c.weather && this._fc && this._fc.id === c.weather && !c.rain_rate && this._forecast && this._forecast.length) {
+      else if (c.weather && this._fc && this._fc.type === 'hourly' && this._fc.id === c.weather && !c.rain_rate && this._forecast && this._forecast.length) {
         const f = this._forecast.filter((x) => +new Date(x.datetime) <= now).pop() || this._forecast[0];
         const wst = this._hass.states[c.weather];
         V.r = toMm(num(f.precipitation), wst && wst.attributes.precipitation_unit);
@@ -1305,11 +1342,17 @@ class WeatherCard extends HTMLElement {
     const F = this._F = this._hours(sky);
     const ext = (a) => { const q = (a || []).filter((x) => x !== null); return q.length ? [Math.min(...q), Math.max(...q)] : [null, null]; };
     const deg = (x) => (x === null ? '–' : `${f(fahr ? x * 1.8 + 32 : x, 0)}°`);
-    const [t0, t1] = ext(F && F.t); const [f0, f1] = ext(F && F.f); const [, w1] = ext(F && F.w); const [, g1] = ext(F && F.g);
-    const rs = F && F.r.some((x) => x !== null) ? F.r.reduce((a, b) => a + (b || 0), 0) : null;
+    const D = F ? null : this._today();
+    const [t0, t1] = D ? D.t : ext(F && F.t); const [f0, f1] = D ? D.f : ext(F && F.f); const w1 = D ? D.w : ext(F && F.w)[1]; const g1 = D ? D.g : ext(F && F.g)[1];
+    const rs = D ? D.r : F && F.r.some((x) => x !== null) ? F.r.reduce((a, b) => a + (b || 0), 0) : null;
+    const noFc = F || D ? '' : this._fc && this._forecast === null ? L.fcLoad : L.noFc;
+    const range = (a, b) => (deg(a) === deg(b) ? deg(a) : `${deg(a)} ${L.to} ${deg(b)}`);
     const text = {
-      ft: `${deg(t0)} ${L.to} ${deg(t1)}`,
-      ff: `${L.feels} ${deg(f0)} ${L.to} ${deg(f1)}`,
+      fh: D ? (D.off ? L.tomorrow : L.today1) : L.fcHead,
+      fs: noFc || (D ? `${L.forecast}: ${D.off ? L.tomorrow : L.today1}` : L.fcShort),
+      ft: range(t0, t1),
+      ff: `${L.feels} ${range(f0, f1)}`,
+      fb: w1 === null ? c.wind_unit : `${c.wind_unit} · Bft ${toBft(w1)}`,
       fr: f(rs, 1),
       fw: wu(w1),
       fwu: `${c.wind_unit}${w1 === null ? '' : ` · ${L.bft} ${toBft(w1)}`}`,
@@ -1328,6 +1371,7 @@ class WeatherCard extends HTMLElement {
     };
     this.shadowRoot.querySelectorAll('[data-v]').forEach((e) => { const x = text[e.dataset.v]; if (e.textContent !== x) e.textContent = x; });
     this.shadowRoot.querySelectorAll('.arr').forEach((e) => { e.hidden = V.d === null; e.style.transform = `rotate(${(V.d || 0) + 180}deg)`; });
+    this.shadowRoot.querySelectorAll('.fcs').forEach((e) => e.classList.toggle('none', !!noFc));
     const rose = V.pt === null || V.pt === undefined ? null : V.pt >= 1 ? 'up' : V.pt <= -1 ? 'down' : 'flat';
     this.shadowRoot.querySelectorAll('.pr').forEach((e) => {
       e.hidden = !c.demo && !c.pressure && V.p === null;
@@ -1355,8 +1399,8 @@ class WeatherCard extends HTMLElement {
     Object.assign(this._sc.F, { t: full(F && F.t), f: full(F && F.f), r: F ? F.r.map((x) => x || 0) : null, w: F ? [0, 3, 6, 9, 12, 15, 18, 21, 24].map((i) => F.w[i]) : null, d: F ? [0, 3, 6, 9, 12, 15, 18, 21, 24].map((i) => F.d[i]) : null, e: sky.next });
     const hm = new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit' });
     this._sc.M.fx = F ? [0, 6, 12, 18, 24].map((i) => (i ? hm.format(new Date(F.from + i * HOUR)) : L.now)) : [];
-    const none = !c.demo && !this._ids().length && !(this._view === 'forecast' && F);
-    const msg = none ? L.setup : this._view === 'day' && !V.H.t ? (this._hist === 'loading' ? L.loading : L.noHist) : this._view === 'forecast' && !F ? (this._fc && this._forecast === null ? L.fcLoad : L.noFc) : '';
+    const none = !c.demo && !this._ids().length && !F && !D;
+    const msg = none ? L.setup : this._view === 'day' && !V.H.t ? (this._hist === 'loading' ? L.loading : L.noHist) : this._view === 'forecast' ? noFc : '';
     this._el.msg.textContent = msg;
     this._el.msg.hidden = !msg;
     this._place();
@@ -1375,13 +1419,13 @@ class WeatherCard extends HTMLElement {
     const html = {
       ring: `${val('t', '<span data-v="t"></span>', 'mid')}${press}
         ${val('r', '<b data-v="r"></b><small data-v="ru"></small>', 'tl')}${val('s', `<b data-v="s"></b><small>${L.today}</small>`, 'tr')}
-        ${val('h', `<b data-v="h"></b><small>${L.hum}</small>`, 'bl')}${val('w', '<b data-v="w"></b><small data-v="wu"></small><small data-v="bf"></small><small data-v="g"></small>', 'br')}`,
-      forecast: `<div class="top"><div><small class="hd">${L.fcHead}</small>${val('t', '<b data-v="ft"></b><small data-v="ff"></small>', 'dt')}</div><div class="strip">${val('s', `<b data-v="fr"></b><small>${L.fcRain}</small>`)}${val('w', '<b data-v="fw"></b><small data-v="fwu"></small><small data-v="fg"></small>')}</div></div>`,
+        ${val('h', `<b data-v="h"></b><small>${L.hum}</small>`, 'bl')}${val('w', '<b data-v="w"></b><small data-v="wu"></small><small data-v="bf"></small><small data-v="g"></small>', 'br')}${this._config.show_forecast ? `<button type="button" class="fcs"><small class="fh"><span data-v="fs"></span><i>›</i></small><span class="fr"><span><b data-v="ft"></b><small data-v="ff"></small></span><span><b data-v="fr"></b><small>${L.fcRain}</small></span><span><b data-v="fw"></b><small data-v="fb"></small></span></span></button>` : ''}`,
+      forecast: `<div class="top"><div><small class="hd" data-v="fh"></small>${val('t', '<b data-v="ft"></b><small data-v="ff"></small>', 'dt')}</div><div class="strip">${val('s', `<b data-v="fr"></b><small>${L.fcRain}</small>`)}${val('w', '<b data-v="fw"></b><small data-v="fwu"></small><small data-v="fg"></small>')}</div></div>`,
       window: `${val('t', '<span data-v="t"></span>', 'pane')}${press}${strip('s', L.today)}`,
       day: `<div class="top"><div>${val('t', '<b data-v="t"></b>', 'dt')}${press}</div>${strip('s24', L.in24)}</div>`,
     };
     const fix = this._config.height ? `${Number(this._config.height)}px` : '';
-    this.shadowRoot.innerHTML = `<style>${CSS}${HIST_CSS}</style><ha-card><div class="stage"${fix ? ` style="height:${fix}"` : ''}>
+    this.shadowRoot.innerHTML = `<style>${CSS}${HIST_CSS}</style><ha-card><div class="stage${this._config.show_forecast ? ' tall' : ''}"${fix ? ` style="height:${fix}"` : ''}>
       <canvas aria-hidden="true"></canvas>
       ${this._config.tap_switch ? `<button type="button" class="tap" aria-label="${L.next}"></button>` : ''}
       ${VIEWS.map((v) => `<div class="view ${v}">${html[v]}</div>`).join('')}
@@ -1398,6 +1442,7 @@ class WeatherCard extends HTMLElement {
       if (id) this._moreInfo(id);
     }));
     if (q('.tap')) q('.tap').addEventListener('click', () => this._next());
+    if (q('.fcs')) q('.fcs').addEventListener('click', () => this._go('forecast'));
     this._show();
   }
 
@@ -1409,8 +1454,10 @@ class WeatherCard extends HTMLElement {
     this._w = 0;
   }
 
-  _next() {
-    this._view = VIEWS[(VIEWS.indexOf(this._view) + 1) % VIEWS.length];
+  _next() { this._go(VIEWS[(VIEWS.indexOf(this._view) + 1) % VIEWS.length]); }
+
+  _go(view) {
+    this._view = view;
     this._show();
     this._update();
     this._el.dots.classList.add('see');
@@ -1443,7 +1490,9 @@ class WeatherCard extends HTMLElement {
   _place() {
     if (this._view === 'day' || this._view === 'forecast') { const e = this.shadowRoot.querySelector(`.${this._view} .top`); this._sc.M.top = e.offsetTop + e.offsetHeight + 5; }
     if (this._view !== 'ring' || !this._w) return;
-    const w = this._w; const h = this._h; const x = w / 2;
+    const strip = this.shadowRoot.querySelector('.fcs'); const fb = strip ? strip.offsetHeight : 0;
+    this._el.stage.style.setProperty('--fb', `${fb}px`);
+    const w = this._w; const h = this._h - fb; const x = w / 2;
     const box = [...this.shadowRoot.querySelectorAll('.ring .tl,.ring .tr,.ring .bl,.ring .br')]
       .map((e) => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight]);
     let best = 0; let y = h / 2;
@@ -1488,6 +1537,7 @@ const CSS = `
 ha-card{display:block;height:100%;overflow:hidden;border-radius:var(--ha-card-border-radius,12px)}
 .stage{position:relative;height:300px;container-type:size;overflow:hidden;border-radius:inherit;background:#14181d;color:#fff;
   font-family:var(--ha-font-family-body,Roboto,"Segoe UI",system-ui,sans-serif);font-variant-numeric:tabular-nums;line-height:1.2}
+.stage.tall{height:360px}
 :host(.grid) .stage{height:100%;min-height:120px}
 canvas,.tap{position:absolute;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1500,7 +1550,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:8p
 .ring .v{position:absolute}.ring .v b{font-size:clamp(16px,min(8cqh,6cqw),32px)}
 .ring .mid{left:50%;top:var(--cy,50%);transform:translate(-50%,-56%);font-weight:700;font-size:calc(var(--r,80px)*.5);white-space:nowrap}
 .ring .tl{left:16px;top:12px}.ring .tr{right:16px;top:12px;text-align:right}
-.ring .bl{left:16px;bottom:12px;color:#8fd0f8}.ring .br{right:16px;bottom:12px;text-align:right;color:#ffd45c}
+.ring .bl{left:16px;bottom:calc(var(--fb,0px) + 10px);color:#8fd0f8}.ring .br{right:16px;bottom:calc(var(--fb,0px) + 10px);text-align:right;color:#ffd45c}
+.fcs{position:absolute;left:0;right:0;bottom:0;padding:5px 16px 8px;background:rgba(255,255,255,.07);border-top:1px solid rgba(255,255,255,.14)}
+.fcs small{display:block;font-size:clamp(9.5px,min(4.3cqh,3.7cqw),14px);white-space:nowrap}.fcs b{display:block;font-weight:700;white-space:nowrap;font-size:clamp(14px,min(6cqh,5.2cqw),24px)}
+.fcs .fh{display:flex;justify-content:space-between;opacity:.8}.fcs .fh i{font-style:normal}.fcs .fr{display:flex;justify-content:space-between;gap:8px}.fcs .fr>span:last-child{text-align:right}
+.fcs.none .fr{display:none}.fcs.none .fh{white-space:normal}
 .window .pane{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:300;font-size:min(30cqh,21cqw);line-height:1;letter-spacing:-.02em;white-space:nowrap}
 .strip{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex:1}.strip b{font-size:clamp(15px,min(6.4cqh,4.6cqw),24px)}
 .window .strip{position:absolute;left:18px;right:18px;bottom:max(12px,5cqh)}
@@ -1519,7 +1573,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:8p
 .dots.see{opacity:1}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}.dots i.on{background:#fff}
 @container (max-width:400px){:is(.day,.forecast) .top{flex-direction:column;align-items:stretch;gap:3px}.strip{gap:4px}.strip small{font-size:clamp(9px,3.7cqw,14px)}:is(.day,.forecast) .top>div:first-child{display:flex;align-items:baseline;justify-content:space-between}:is(.day,.forecast) .pr{margin:0}}
 @container (max-width:400px){.forecast .top>div:first-child{flex-wrap:wrap}.forecast .hd{width:100%}.forecast .strip{justify-content:space-between}.forecast .strip .v:first-child{text-align:left}}
-@container (max-width:235px){.strip{display:grid;grid-template-columns:auto auto;gap:2px 8px}.strip .v:nth-child(even){text-align:right}}
+@container (max-width:235px){.fcs .fr{flex-wrap:wrap}.fcs .fr>span:first-child{width:100%}.strip{display:grid;grid-template-columns:auto auto;gap:2px 8px}.strip .v:nth-child(even){text-align:right}}
+@container (max-height:259px){.fcs{display:none}}
 @container (max-height:210px){.ring .v small[data-v=g]{display:none}}
 @media (prefers-reduced-motion:reduce){.arr,.dots{transition:none}}
 `;
