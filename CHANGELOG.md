@@ -4,6 +4,10 @@
 
 ## English
 
+### v1.7.0
+
+- New: forecast for the next 24 hours with temperature, feels-like temperature, rain and wind, as its own view and in the chart of each value
+
 ### v1.6.0
 
 - New: wind force on the Beaufort scale in all views and in the history
@@ -43,6 +47,10 @@
 - First version with climate ring, through the window and day landscape
 
 ## Deutsch
+
+### v1.7.0
+
+- Neu: Vorhersage für die nächsten 24 Stunden mit Temperatur, gefühlter Temperatur, Regen und Wind, als eigene Ansicht und im Diagramm der Werte
 
 ### v1.6.0
 
@@ -85,6 +93,10 @@
 
 ## Français
 
+### v1.7.0
+
+- Nouveau : prévisions des prochaines 24 heures avec température, température ressentie, pluie et vent, dans une vue dédiée et dans le graphique des valeurs
+
 ### v1.6.0
 
 - Nouveau : force du vent sur l’échelle de Beaufort dans toutes les vues et dans l’historique
@@ -124,6 +136,10 @@
 - Première version avec anneau climatique, vue à travers la vitre et paysage du jour
 
 ## 日本語
+
+### v1.7.0
+
+- 新機能:今後24時間の予報(気温、体感温度、雨、風)を専用の表示と各値のグラフに追加
 
 ### v1.6.0
 

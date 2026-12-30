@@ -1,6 +1,6 @@
 /**
  * weather-card-by-lutarym.js
- * Version 1.6.0
+ * Version 1.7.0
  * Lovelace Custom Card für Home Assistant: Außenklima als animierte Szene.
  *
  * Ansichten: ring (Klimaring, Standard), window (Blick durchs Fenster),
@@ -10,10 +10,10 @@
  * Lizenz: GPL-3.0
  */
 (() => {
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const TAG = 'weather-card-by-lutarym';
 const OLD_TAG = 'outdoor-klima-by-lutarym';
-const VIEWS = ['ring', 'window', 'day'];
+const VIEWS = ['ring', 'forecast', 'window', 'day'];
 const HOUR = 3600e3;
 const HISTORY_MS = 10 * 60e3;
 
@@ -22,6 +22,7 @@ const HISTORY_MS = 10 * 60e3;
  * ================================================================== */
 const I18N = {
   de: {
+    forecast: 'Vorhersage', fc: 'Vorhersage 24 Stunden', fcHead: 'Nächste 24 Stunden', feels: 'gefühlt', to: 'bis', fcRain: 'l/m² Regen', noFc: 'Keine stündliche Vorhersage verfügbar', fcLoad: 'Vorhersage wird geladen', fcNote: 'Gestrichelt: gefühlte Temperatur.',
     t_t: 'Außentemperatur', t_h: 'Luftfeuchtigkeit', t_p: 'Luftdruck', t_w: 'Wind', t_s: 'Regenmenge', t_r: 'Niederschlag pro Stunde',
     h24: '24 Stunden', d3: '3 Tage', d7: '7 Tage', m1: '1 Monat', m3: '3 Monate', m6: '6 Monate', y1: '1 Jahr', cmp: 'Jahresvergleich', table: 'Tabelle', from: 'ab', toDate: 'bis heute', cmpLine: 'Mittelwert je Monat. Tippe auf ein Jahr, um es ein- oder auszublenden.', cmpRain: 'Summe je Monat. Tippe auf ein Jahr, um es ein- oder auszublenden.', cmpOne: 'Bisher gibt es nur Daten aus einem Jahr.', close: 'Schließen', more: 'Details in Home Assistant',
     min: 'Minimum', mean: 'Mittelwert', max: 'Maximum', total: 'Summe', maxHour: 'regenreichste Stunde', max3h: 'regenreichste 3 Stunden', maxDay: 'regenreichster Tag', maxWeek: 'regenreichste Woche', maxMonth: 'regenreichster Monat',
@@ -38,12 +39,13 @@ const I18N = {
     f_height: 'Feste Höhe in Pixel (leer = automatisch)', f_demo: 'Demo mit Beispielwetter', f_language: 'Sprache der Karte', auto: 'Automatisch',
     s_base: 'Grundwerte', s_rain: 'Regenmesser (optional)', s_wind: 'Wind und Windmesser', s_look: 'Darstellung',
     m_day: 'die Menge seit Mitternacht', m_counter: 'ein fortlaufender Zähler',
-    h_weather: 'Liefert Temperatur, Luftfeuchtigkeit, Luftdruck und Wind, wenn der Sensor fehlt, und den vorhergesagten Regen.',
+    h_weather: 'Liefert die Vorhersage. Ersetzt außerdem Temperatur, Luftfeuchtigkeit, Luftdruck und Wind, wenn der Sensor fehlt. Leer: Die Vorhersage kommt von der ersten Wetter-Entität mit Stundenwerten.',
     h_wind_speed: 'Erwartet eine Geschwindigkeit, zum Beispiel in km/h. Manche Geräte nennen sie „Windstärke“. Die Windstärke nach Beaufort berechnet die Karte daraus.',
     h_rain_total: 'Netatmo: „Niederschlagsmenge heute“ wählen.',
     h_rain_rate: 'Leer lassen, wenn es nur eine Regenmenge gibt: Dann zählt der Zuwachs der letzten Stunde.',
   },
   en: {
+    forecast: 'Forecast', fc: 'Forecast 24 hours', fcHead: 'Next 24 hours', feels: 'feels like', to: 'to', fcRain: 'l/m² rain', noFc: 'No hourly forecast available', fcLoad: 'Loading forecast', fcNote: 'Dashed: feels-like temperature.',
     t_t: 'Outdoor temperature', t_h: 'Humidity', t_p: 'Air pressure', t_w: 'Wind', t_s: 'Rain amount', t_r: 'Precipitation per hour',
     h24: '24 hours', d3: '3 days', d7: '7 days', m1: '1 month', m3: '3 months', m6: '6 months', y1: '1 year', cmp: 'Compare years', table: 'Table', from: 'from', toDate: 'to date', cmpLine: 'Average per month. Tap a year to show or hide it.', cmpRain: 'Total per month. Tap a year to show or hide it.', cmpOne: 'So far there is data from one year only.', close: 'Close', more: 'Details in Home Assistant',
     min: 'Minimum', mean: 'Average', max: 'Maximum', total: 'Total', maxHour: 'wettest hour', max3h: 'wettest 3 hours', maxDay: 'wettest day', maxWeek: 'wettest week', maxMonth: 'wettest month',
@@ -60,12 +62,13 @@ const I18N = {
     f_height: 'Fixed height in pixels (empty = automatic)', f_demo: 'Demo with sample weather', f_language: 'Card language', auto: 'Automatic',
     s_base: 'Basic values', s_rain: 'Rain gauge (optional)', s_wind: 'Wind and wind gauge', s_look: 'Display',
     m_day: 'the amount since midnight', m_counter: 'a running counter',
-    h_weather: 'Provides temperature, humidity, air pressure and wind when the sensor is missing, and the forecast rain.',
+    h_weather: 'Provides the forecast. Also stands in for temperature, humidity, air pressure and wind if the sensor is missing. Empty: the forecast comes from the first weather entity with hourly values.',
     h_wind_speed: 'Expects a speed, for example in km/h. The card works out the Beaufort force from it.',
     h_rain_total: 'Netatmo: choose “Precipitation today”.',
     h_rain_rate: 'Leave empty if there is only a rain amount: the increase of the last hour is used then.',
   },
   fr: {
+    forecast: 'Prévisions', fc: 'Prévisions 24 heures', fcHead: 'Prochaines 24 heures', feels: 'ressenti', to: 'à', fcRain: 'l/m² de pluie', noFc: 'Aucune prévision horaire disponible', fcLoad: 'Chargement des prévisions', fcNote: 'En pointillés : température ressentie.',
     t_t: 'Température extérieure', t_h: 'Humidité', t_p: 'Pression atmosphérique', t_w: 'Vent', t_s: 'Quantité de pluie', t_r: 'Précipitations par heure',
     h24: '24 heures', d3: '3 jours', d7: '7 jours', m1: '1 mois', m3: '3 mois', m6: '6 mois', y1: '1 an', cmp: 'Comparer les années', table: 'Tableau', from: 'dès le', toDate: 'à ce jour', cmpLine: 'Moyenne par mois. Toucher une année pour l’afficher ou la masquer.', cmpRain: 'Total par mois. Toucher une année pour l’afficher ou la masquer.', cmpOne: 'Pour l’instant, il n’y a des données que pour une seule année.', close: 'Fermer', more: 'Détails dans Home Assistant',
     min: 'Minimum', mean: 'Moyenne', max: 'Maximum', total: 'Total', maxHour: 'heure la plus pluvieuse', max3h: '3 heures les plus pluvieuses', maxDay: 'jour le plus pluvieux', maxWeek: 'semaine la plus pluvieuse', maxMonth: 'mois le plus pluvieux',
@@ -82,12 +85,13 @@ const I18N = {
     f_height: 'Hauteur fixe en pixels (vide = automatique)', f_demo: 'Démo avec météo d’exemple', f_language: 'Langue de la carte', auto: 'Automatique',
     s_base: 'Valeurs de base', s_rain: 'Pluviomètre (facultatif)', s_wind: 'Vent et anémomètre', s_look: 'Affichage',
     m_day: 'la quantité depuis minuit', m_counter: 'un compteur continu',
-    h_weather: 'Fournit la température, l’humidité, la pression et le vent si le capteur manque, ainsi que la pluie prévue.',
+    h_weather: 'Fournit les prévisions. Remplace aussi la température, l’humidité, la pression et le vent si le capteur manque. Vide : les prévisions viennent de la première entité météo avec des valeurs horaires.',
     h_wind_speed: 'Attend une vitesse, par exemple en km/h. La carte en déduit la force Beaufort.',
     h_rain_total: 'Netatmo : choisir la quantité du jour (« Precipitation today »).',
     h_rain_rate: 'Laisser vide s’il n’y a qu’une quantité de pluie : l’augmentation de la dernière heure est alors utilisée.',
   },
   ja: {
+    forecast: '予報', fc: '24時間予報', fcHead: '今後24時間', feels: '体感', to: '〜', fcRain: 'L/m² 雨', noFc: '1時間ごとの予報がありません', fcLoad: '予報を読み込み中', fcNote: '破線:体感温度。',
     t_t: '外気温', t_h: '湿度', t_p: '気圧', t_w: '風', t_s: '雨量', t_r: '1時間あたりの降水量',
     h24: '24時間', d3: '3日', d7: '7日', m1: '1か月', m3: '3か月', m6: '6か月', y1: '1年', cmp: '年ごとの比較', table: '表', from: '開始:', toDate: '今日まで', cmpLine: '月ごとの平均。年をタップすると表示を切り替えます。', cmpRain: '月ごとの合計。年をタップすると表示を切り替えます。', cmpOne: 'まだ1年分のデータしかありません。', close: '閉じる', more: 'Home Assistant の詳細',
     min: '最小', mean: '平均', max: '最大', total: '合計', maxHour: '最多の1時間', max3h: '最多の3時間', maxDay: '最多の日', maxWeek: '最多の週', maxMonth: '最多の月',
@@ -104,7 +108,7 @@ const I18N = {
     f_height: '固定の高さ(ピクセル、空欄 = 自動)', f_demo: 'サンプル天気のデモ', f_language: 'カードの言語', auto: '自動',
     s_base: '基本の値', s_rain: '雨量計(任意)', s_wind: '風と風速計', s_look: '表示',
     m_day: '午前0時からの雨量', m_counter: '累積カウンター',
-    h_weather: 'センサーがない場合の気温、湿度、気圧、風と、予報の降水量に使います。',
+    h_weather: '予報に使います。センサーがない場合は気温、湿度、気圧、風も補います。空欄の場合、1時間ごとの予報がある最初の天気エンティティを使います。',
     h_wind_speed: 'km/h などの風速のセンサーを選びます。ビューフォート風力階級はカードが計算します。',
     h_rain_total: 'Netatmo の場合は今日の降水量(Precipitation today)を選びます。',
     h_rain_rate: '雨量のセンサーしかない場合は空欄にします。直近1時間の増加分を使います。',
@@ -214,7 +218,7 @@ const DEMO = [
  *  S: geglättete Werte (n: 0 = Tag, 1 = Nacht), X: daraus abgeleitet, H: Verlauf, M: was bekannt ist.
  * ================================================================== */
 function makeScenes(TX) {
-const S = { t: 12, h: 60, r: 0, s: 0, w: 6, g: 8, d: 250, n: 0 }, X = {}, M = { h: true, d: true, ring: null, sun: { e: 40, f: 0.5, q: 0.7 }, mo: 6 }, H = { t: null, r: null, w: null, d: null, p: null, e: null };
+const S = { t: 12, h: 60, r: 0, s: 0, w: 6, g: 8, d: 250, n: 0 }, X = {}, M = { h: true, d: true, ring: null, sun: { e: 40, f: 0.5, q: 0.7 }, mo: 6 }, H = { t: null, r: null, w: null, d: null, p: null, e: null }, F = { t: null, f: null, r: null, w: null, d: null, e: null };
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v, mix=(a,b,f)=>a+(b-a)*f, TAU=Math.PI*2;
 const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
@@ -308,33 +312,34 @@ const fenster=()=>{const lo=cv(72,44),lo2=cv(34,21),l2=lo2.getContext('2d'),l=lo
  }}};
 const f2=new Fall(140);
 
-const tag=()=>{const st=Array.from({length:260},()=>({x:Math.random(),y:Math.random(),z:Math.random()}));
+const tag=fut=>{const Q=fut?F:H,nowI=fut?0:1;const st=Array.from({length:260},()=>({x:Math.random(),y:Math.random(),z:Math.random()}));
  return{draw(c,w,h,dt,t){
   const N=24,x0=16,x1=w-16,X_=i=>x0+(x1-x0)*i/N;
-  const hr=H.t?H.t.slice():Array(25).fill(S.t);hr[N]=S.t;const ra=H.r||Array(N).fill(0);
-  const lo=Math.min(...hr),hi=Math.max(...hr),Y=q=>mix(h*.68,h*.5,(q-lo)/Math.max(6,hi-lo)),yAt=x=>{const f=cl((x-x0)/(x1-x0))*N,i=Math.min(N-1,f|0);const u=f-i,e=u*u*(3-2*u);return Y(mix(hr[i],hr[i+1],e))};
-  const es=H.e||Array(49).fill(M.sun.e),day=(e,i)=>mixc(mixc(hex('#2e6aa8'),[70,82,98],i===48?X.cloud*.8:0),[13,21,46],cl((3-e)/9));
+  const hr=Q.t?Q.t.slice():Array(25).fill(S.t);if(!fut)hr[N]=S.t;const fl=fut&&F.f;const ra=Q.r||Array(N).fill(0);
+  const lo=Math.min(...hr),hi=Math.max(...hr),lo2=fl?Math.min(lo,...fl):lo,hi2=fl?Math.max(hi,...fl):hi,Y=q=>mix(h*(fl?.74:.68),h*.5,(q-lo2)/Math.max(6,hi2-lo2)),yAt=x=>{const f=cl((x-x0)/(x1-x0))*N,i=Math.min(N-1,f|0);const u=f-i,e=u*u*(3-2*u);return Y(mix(hr[i],hr[i+1],e))};
+  const es=Q.e||Array(49).fill(M.sun.e),day=(e,i)=>mixc(mixc(hex('#2e6aa8'),[70,82,98],i===48*nowI?X.cloud*.8:0),[13,21,46],cl((3-e)/9));
   c.fillStyle=lg(c,x0,0,x1,0,...es.map((e,i)=>[i/48,css(day(e,i))]));c.fillRect(0,0,w,h);
   c.fillStyle=lg(c,x0,0,x1,0,...es.map((e,i)=>[i/48,css([240,128,62],glow(e)*.62)]));c.fillRect(0,0,w,h);
   c.fillStyle=lg(c,0,0,0,h*.62,[0,'rgba(14,24,50,.62)'],[1,'rgba(14,24,50,0)']);c.fillRect(0,0,w,h*.62);
   c.fillStyle='#fff';for(let i=0;i<70;i++){const u=hash(i+21),e=es[Math.round(u*48)];if(e>-4)continue;c.globalAlpha=.35+.3*Math.sin(t*1.2+i);c.beginPath();circ(c,X_(u*24),h*(.22+hash(i+60)*.34),.5+hash(i+5)*.7);c.fill()}c.globalAlpha=1;
   const mx=Math.max(4,...ra),top=Math.min(h*.45,Math.max(h*.265,M.top||0)),cw=(x1-x0)/N;
   ra.forEach((q,i)=>{if(q<.03)return;const H=q/mx*(h*.25)+3,x=X_(i);c.fillStyle='rgba(120,195,250,.5)';c.beginPath();c.roundRect(x+1.5,top,cw-3,H,[0,0,3,3]);c.fill()});
-  c.strokeStyle='rgba(190,225,255,.8)';c.lineWidth=1.3;c.beginPath();st.forEach((o,n)=>{const i=Math.min(N-1,o.x*N|0),q=ra[i];if(q<.03||o.z>.15+Math.sqrt(q/mx))return;const x=X_(o.x*N),b=yAt(x);o.y+=dt*(.9+o.z);if(o.y>1)o.y=0;const y=mix(top+4,b,o.y);if(X.snow){circ(c,x,y,1.3)}else{c.moveTo(x,y);c.lineTo(x-X.ux*2,y-8)}});c.stroke();
-  if(H.p){const a=Math.min(...H.p),z=Math.max(...H.p),m=(a+z)/2,g=Math.max(6,z-a),py=q=>Math.max(h*.4,top+h*.07)-(q-m)/g*h*.13;c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.6;c.setLineDash([2,5]);c.lineCap='round';c.beginPath();H.p.forEach((q,i)=>i?c.lineTo(X_(i),py(q)):c.moveTo(X_(0),py(q)));c.stroke();c.setLineDash([])}
+  c.strokeStyle='rgba(190,225,255,.8)';c.lineWidth=1.3;c.beginPath();st.forEach((o,n)=>{const i=Math.min(N-1,o.x*N|0),q=ra[i];if(q<.03||o.z>.15+Math.sqrt(q/mx))return;const x=X_(o.x*N),b=yAt(x);o.y+=dt*(.9+o.z);if(o.y>1)o.y=0;const y=mix(top+4,b,o.y);if(fut?hr[i]<=.6:X.snow){circ(c,x,y,1.3)}else{c.moveTo(x,y);c.lineTo(x-X.ux*2,y-8)}});c.stroke();
+  if(Q.p){const a=Math.min(...Q.p),z=Math.max(...Q.p),m=(a+z)/2,g=Math.max(6,z-a),py=q=>Math.max(h*.4,top+h*.07)-(q-m)/g*h*.13;c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.6;c.setLineDash([2,5]);c.lineCap='round';c.beginPath();Q.p.forEach((q,i)=>i?c.lineTo(X_(i),py(q)):c.moveTo(X_(0),py(q)));c.stroke();c.setLineDash([])}
   const mh=8+X.mist*44;c.fillStyle=`rgba(230,240,248,${.12+X.mist*.4})`;c.beginPath();c.moveTo(0,yAt(0));for(let x=0;x<=w;x+=6)c.lineTo(x,yAt(x)-mh-Math.sin(x*.03+t*.6)*(2+X.mist*5));c.lineTo(w,h);c.lineTo(0,h);c.fill();
   c.fillStyle=lg(c,x0,0,x1,0,...hr.map((q,i)=>[i/N,css(ramp(TEMP,q))]));c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+4;x+=4)c.lineTo(x,yAt(x));c.lineTo(w,h);c.fill();
   [.09,.33,.58,.84].forEach((u,i)=>{const X0=x0+(x1-x0)*u;tree(c,X0,yAt(X0)+1,h*(.085+.02*hash(i)),t,q=>mixc(q,[10,16,34],cl((3-es[Math.round(u*48)])/9)*.5))});
   c.fillStyle=lg(c,0,h*.55,0,h,[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.42)']);c.fillRect(0,h*.55,w,h*.45);
+  if(fl){c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([5,5]);c.lineCap='round';c.beginPath();fl.forEach((q,i)=>i?c.lineTo(X_(i),Y(q)):c.moveTo(X_(0),Y(q)));c.stroke();c.setLineDash([])}
   c.font='700 14px Roboto,sans-serif';c.textAlign='center';c.fillStyle='#fff';
-  if(hi-lo>.5)for(const e of[lo,hi]){const i=hr.indexOf(e),x=cl(X_(i),x0+20,x1-22);c.fillText(Math.round(e*(M.f?1.8:1)+(M.f?32:0)).toString().replace('-','−')+'°',x,yAt(X_(i))+18)}
-  c.beginPath();circ(c,x1,yAt(x1),4.5+Math.sin(t*3));c.fill();
+  if(!fut&&hi-lo>.5||fut&&Q.t&&hi-lo>.5)for(const e of[lo,hi]){const i=hr.indexOf(e),x=cl(X_(i),x0+20,x1-22);c.fillText(Math.round(e*(M.f?1.8:1)+(M.f?32:0)).toString().replace('-','−')+'°',x,yAt(X_(i))+(fut?-9:18))}
+  c.beginPath();const xn=fut?x0:x1;circ(c,xn,yAt(xn),4.5+Math.sin(t*3));c.fill();
   c.strokeStyle='#fff';c.lineWidth=1.8;c.lineCap='round';
-  if(H.w)H.w.forEach((q,i)=>{if(q===null)return;const L=4+Math.sqrt(q)*1.3,x=mix(x0+14,x1-14,i/8),y=h-44,dd=H.d&&H.d[i];c.globalAlpha=i===8?1:.75;c.beginPath();
+  if(Q.w)Q.w.forEach((q,i)=>{if(q===null)return;const L=4+Math.sqrt(q)*1.3,x=mix(x0+14,x1-14,i/8),y=h-44,dd=Q.d&&Q.d[i];c.globalAlpha=i===8*nowI?1:.75;c.beginPath();
    if(dd===null||dd===undefined){c.moveTo(x,y+L);c.lineTo(x,y-L)}   // Richtung unbekannt: nur die Stärke
    else{const a=(dd+90)*Math.PI/180+Math.sin(t*3+i)*.03*cl(q/20),k=Math.cos(a)*L,s=Math.sin(a)*L;c.moveTo(x-k,y-s);c.lineTo(x+k,y+s);c.lineTo(x+k-Math.cos(a-.6)*6,y+s-Math.sin(a-.6)*6);c.moveTo(x+k,y+s);c.lineTo(x+k-Math.cos(a+.6)*6,y+s-Math.sin(a+.6)*6)}
    c.stroke()});c.globalAlpha=1;
-  c.font='400 13px Roboto,sans-serif';c.textAlign='left';c.fillText(TX.ago24,x0,h-12);c.textAlign='center';c.fillText(TX.ago12,w/2,h-12);c.textAlign='right';c.fillText(TX.now,x1,h-12);
+  c.font='400 13px Roboto,sans-serif';c.textAlign='left';(fut?M.fx||[]:[TX.ago24,TX.ago12,TX.now]).forEach((s,i,a)=>{const n=a.length-1;c.textAlign=i===0?'left':i===n?'right':'center';if(fut&&w<330&&i%2)return;c.fillText(s,x0+(x1-x0)*i/n,h-12)});
  }}};
 
 const ring=()=>{const f=new Fall(110),ri=new Rings();return{draw(c,w,h,dt,t){
@@ -360,10 +365,10 @@ const ring=()=>{const f=new Fall(110),ri=new Rings();return{draw(c,w,h,dt,t){
   c.strokeStyle='#ffd45c';c.lineWidth=2;for(let i=0;i<7;i++){const u=(hash(i)+t*(.12+S.w*.012))%1,R0=mix(r*1.0,-r,u),o=(i-3)*r*.2;if(o*o+R0*R0>r*r*.95)continue;c.globalAlpha=Math.sin(u*Math.PI)*.75*cl(S.w/12);c.beginPath();c.moveTo(R0,o);c.lineTo(R0+8+S.w*.35,o);c.stroke()}c.restore();c.globalAlpha=1;
  }}};
 
-const SC = { ring: ring(), window: fenster(), day: tag() };
+const SC = { ring: ring(), forecast: tag(true), window: fenster(), day: tag() };
 let clock = 0;
 return {
-  S, M, H,
+  S, M, H, F,
   size: (v, w, h) => { if (SC[v].size) SC[v].size(w, h); },
   step(v, c, w, h, T, dt, snap) {
     clock += dt;
@@ -385,12 +390,51 @@ return {
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M6 10l6-6 6 6"/></svg>';
 
 /* ================================================================== *
+ *  Vorhersage: die nächsten 24 Stunden aus einer Wetter-Entität
+ * ================================================================== */
+/* Gefühlte Temperatur nach Steadman (Bureau of Meteorology), aus °C, % und km/h.
+   Ohne Luftfeuchtigkeit: Windchill bei Kälte und Wind, sonst die Temperatur. */
+function feelsLike(t, h, w) {
+  if (t === null) return null;
+  if (h !== null && w !== null) return t + 0.33 * (h / 100) * 6.105 * Math.exp((17.27 * t) / (237.7 + t)) - 0.7 * (w / 3.6) - 4;
+  if (w !== null && t <= 10 && w > 4.8) return 13.12 + 0.6215 * t - 11.37 * w ** 0.16 + 0.3965 * t * w ** 0.16;
+  return t;
+}
+
+/* Liste der Wetter-Entität in Stundenwerte ab der laufenden Stunde: 25 Zeitpunkte, 24 Regenstunden. */
+function hoursOf(list, at, now) {
+  const L = (list || []).map((x) => {
+    const t = toC(num(x.temperature), at.temperature_unit); const h = num(x.humidity); const w = toKmh(num(x.wind_speed), at.wind_speed_unit);
+    const own = toC(num(x.apparent_temperature), at.temperature_unit);
+    return { ms: +new Date(x.datetime), t, h, w, f: own === null ? feelsLike(t, h, w) : own, g: toKmh(num(x.wind_gust_speed), at.wind_speed_unit),
+      d: toDeg(x.wind_bearing), p: toHpa(num(x.pressure), at.pressure_unit), r: toMm(num(x.precipitation), at.precipitation_unit) };
+  }).filter((x) => Number.isFinite(x.ms)).sort((a, b) => a.ms - b.ms);
+  if (L.length < 2 || L[L.length - 1].ms < now) return null;
+  const from = Math.floor(now / HOUR) * HOUR;
+  const val = (k, ms) => {
+    const a = L.filter((x) => x.ms <= ms && x[k] !== null).pop(); const b = L.find((x) => x.ms > ms && x[k] !== null);
+    if (a && b && b.ms - a.ms <= 6 * HOUR) return k === 'd' ? (ms - a.ms < b.ms - ms ? a.d : b.d) : a[k] + ((b[k] - a[k]) * (ms - a.ms)) / (b.ms - a.ms);
+    const q = a && ms - a.ms <= HOUR ? a : b && b.ms - ms <= 3 * HOUR ? b : null;
+    return q ? q[k] : null;
+  };
+  const rain = (ms) => {
+    const i = L.findIndex((x, n) => x.ms <= ms && (n + 1 < L.length ? L[n + 1].ms > ms : ms - x.ms < HOUR));
+    if (i < 0 || L[i].r === null) return null;
+    return L[i].r / Math.max(1, i + 1 < L.length ? (L[i + 1].ms - L[i].ms) / HOUR : 1);   // auch 3-Stunden-Schritte
+  };
+  const row = (k, n = 25) => Array.from({ length: n }, (_, i) => val(k, from + i * HOUR));
+  const F = { from, t: row('t'), f: row('f'), h: row('h'), w: row('w'), g: row('g'), d: row('d'), p: row('p'), r: Array.from({ length: 24 }, (_, i) => rain(from + i * HOUR)) };
+  return F.t.some((x) => x !== null) ? F : null;
+}
+
+/* ================================================================== *
  *  Verlauf eines Messwerts: 24 Stunden bis 1 Jahr, dazu der Vergleich der Jahre
  *  Bis 24 Stunden aus dem Verlauf, darüber aus der Langzeitstatistik.
  *  Ohne Statistik (keine state_class) bleibt der Verlauf, soweit er reicht.
  * ================================================================== */
 const DAY = 24 * HOUR;
 const RANGES = [
+  { k: 'fc', fc: true, d: 1 },
   { k: 'h24', d: 1, line: 'raw', rain: 'hour' }, { k: 'd3', d: 3, line: 'hour', rain: 'h3' }, { k: 'd7', d: 7, line: 'hour', rain: 'day' },
   { k: 'm1', d: 30, line: 'day', rain: 'day' }, { k: 'm3', d: 91, line: 'day', rain: 'week' }, { k: 'm6', d: 182, line: 'day', rain: 'week' },
   { k: 'y1', d: 365, line: 'day', rain: 'month' }, { k: 'cmp', cmp: true, line: 'day', rain: 'month' },
@@ -453,18 +497,25 @@ class HistoryPanel {
     return q && { role, id: q.id, w: q.w };
   }
 
-  open(role) {
-    const src = this.source(role);
+  /** Gibt es für den Wert eine Vorhersage? */
+  hasFc() { const F = this.card._F; const k = this.src.role === 's' ? 'r' : this.src.role; return !!F && F[k].some((x) => x !== null); }
+
+  open(role, fc) {
+    let src = this.source(role);
+    if (!src && fc) src = { role, id: null, bars: role === 's', only: true };
     if (!src) return false;
+    if (fc) this.k = 'fc'; else if (this.k === 'fc') this.k = 'h24';
     this.src = src;
     this.data = null;
+    if (this.k === 'fc' && !this.hasFc()) this.k = 'h24';
+    if (src.only && this.k !== 'fc') return false;
     const L = this.L = I18N[this.card._lang];
     this.close();
     const D = this.el = document.createElement('dialog');
     D.className = 'hist';
     D.setAttribute('aria-label', L[`t_${src.role}`]);
     D.innerHTML = `<div class="box"><header><h2>${L[`t_${src.role}`]}</h2><button type="button" class="x" aria-label="${L.close}">✕</button></header>
-      <div class="chips" role="group">${RANGES.map((r) => `<button type="button" data-k="${r.k}">${L[r.k]}</button>`).join('')}</div>
+      <div class="chips" role="group">${RANGES.filter((r) => (r.fc ? this.hasFc() : !src.only)).map((r) => `<button type="button" data-k="${r.k}">${L[r.k]}</button>`).join('')}</div>
       <div class="sum"></div><div class="plot" tabindex="0" role="group"><svg aria-hidden="true"></svg><div class="tip" hidden aria-live="polite"></div><div class="info" hidden></div></div>
       <p class="note"></p><details class="tab" hidden><summary>${L.table}</summary><div></div></details>${src.id ? `<button type="button" class="more">${L.more}</button>` : ''}</div>`;
     this.card.shadowRoot.append(D);
@@ -511,12 +562,12 @@ class HistoryPanel {
     const to = Date.now(); const from = R.cmp ? +new Date(new Date(to).getFullYear() - (this.src.id ? CMP_YEARS - 1 : 3), 0, 1) : to - R.d * DAY;
     let data = null; let failed = false;
     if (R.cmp) R.d = Math.ceil((to - from) / DAY);
-    try { data = this.src.bars ? await this.rain(R, from, to) : await this.line(R, from, to); if (R.cmp && data) data = this.years(data, to); } catch (e) {
+    try { data = R.fc ? this.forecast() : this.src.bars ? await this.rain(R, from, to) : await this.line(R, from, to); if (R.cmp && data) data = this.years(data, to); } catch (e) {
       console.warn(`[${TAG}] history:`, e);
       failed = true;
     }
     if (this.req !== tok || !this.el) return;
-    this.data = { R, from, to, ...(data || { pts: [] }) };
+    this.data = { R, from: R.fc && data ? data.from : from, to: R.fc && data ? data.from + DAY : to, ...(data || { pts: [] }) };
     this.el.querySelector('.plot').classList.remove('busy');
     const has = this.data.pts.some((p) => p.v !== null);
     this.info(has ? '' : failed ? L.failed : L.noHist);
@@ -610,6 +661,15 @@ class HistoryPanel {
       if (cur !== null && cur > had && (this.card._config.rain_total_mode !== 'counter' || last.change !== undefined)) put(to - 1, cur - had);
     }
     return { pts: bins, unit: R.rain, bars: true, first };
+  }
+
+  /** Stundenwerte der nächsten 24 Stunden */
+  forecast() {
+    const F = this.card._F; const { role, bars } = this.src;
+    if (!F) return null;
+    const v = F[role === 's' ? 'r' : role]; const mid = (a, i) => (a[i] === null ? null : a[i + 1] === null || a[i + 1] === undefined || bars || role === 'r' ? a[i] : (a[i] + a[i + 1]) / 2);
+    const pts = Array.from({ length: 24 }, (_, i) => ({ a: F.from + i * HOUR, b: F.from + (i + 1) * HOUR, v: mid(v, i), lo: null, hi: null, f: role === 't' ? mid(F.f, i) : null, g: role === 'w' ? mid(F.g, i) : null }));
+    return { from: F.from, pts, unit: 'hour', bars };
   }
 
   /** Tageswerte oder Monatssummen nach Kalenderjahr und Monat ordnen, neuestes Jahr zuerst */
@@ -748,11 +808,11 @@ class HistoryPanel {
     const L = this.L; const P = this.el.querySelector('.plot'); const svg = P.querySelector('svg');
     const w = P.clientWidth; const h = P.clientHeight;
     if (d.years) { this.point(null); if (w >= 80) this.drawYears(w, h, svg); return; }
-    const pts = this.pts = d.pts.filter((p) => p.v !== null && p.v !== undefined).map((p) => ({ ...p, v: this.show(p.v), lo: d.band && p.lo !== null ? this.show(p.lo) : null, hi: d.band && p.hi !== null ? this.show(p.hi) : null }));
+    const pts = this.pts = d.pts.filter((p) => p.v !== null && p.v !== undefined).map((p) => ({ ...p, f: p.f === null || p.f === undefined ? null : this.show(p.f), g: p.g === null || p.g === undefined ? null : this.show(p.g), v: this.show(p.v), lo: d.band && p.lo !== null ? this.show(p.lo) : null, hi: d.band && p.hi !== null ? this.show(p.hi) : null }));
     this.point(null);
     const sum = this.el.querySelector('.sum'); const note = this.el.querySelector('.note');
     if (!pts.length || w < 80) { svg.innerHTML = ''; sum.textContent = ''; note.textContent = ''; return; }
-    const all = pts.flatMap((p) => [p.v, p.lo, p.hi]).filter((x) => x !== null && x !== undefined);
+    const all = pts.flatMap((p) => [p.v, p.lo, p.hi, p.f]).filter((x) => x !== null && x !== undefined);
     if (!d.bars && d.now !== null && d.now !== undefined) all.push(this.show(d.now));
     let lo = d.bars ? 0 : Math.min(...all); let hi = Math.max(...all);
     if (!d.bars) { const min = { t: 4, h: 10, p: 6, w: 5, r: 1 }[this.src.role]; if (hi - lo < min) { const m = (hi + lo) / 2; lo = m - min / 2; hi = m + min / 2; } if (['h', 'w', 'r'].includes(this.src.role)) lo = Math.max(0, lo); }
@@ -786,6 +846,8 @@ class HistoryPanel {
       const seg = []; pts.forEach((p, i) => { p.x = Math.max(left, X((p.a + p.b) / 2)); if (!i || p.a - pts[i - 1].b > (p.b - p.a) * 1.5) seg.push([]); seg[seg.length - 1].push(p); });
       if (d.band) seg.forEach((g) => { if (g.length > 1) s += `<path d="M${g.map((p) => `${f(p.x)} ${f(Y(p.hi === null ? p.v : p.hi))}`).join('L')}L${g.slice().reverse().map((p) => `${f(p.x)} ${f(Y(p.lo === null ? p.v : p.lo))}`).join('L')}Z" fill="${col}" opacity=".2"/>`; });
       seg.forEach((g) => { s += `<path d="M${g.map((p) => `${f(p.x)} ${f(Y(p.v))}`).join('L')}${g.length === 1 ? 'h.1' : ''}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`; });
+      const fl = pts.filter((p) => p.f !== null);
+      if (fl.length > 1) s += `<path d="M${fl.map((p) => `${f(p.x)} ${f(Y(p.f))}`).join('L')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>`;
       if (d.now !== null && d.now !== undefined) s += `<circle cx="${f(right)}" cy="${f(Y(this.show(d.now)))}" r="4" fill="${col}" class="dot"/>`;
     }
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -802,7 +864,7 @@ class HistoryPanel {
     }
     const start = d.first ? Math.max(d.first, from) : pts[0].a;
     const late = start - from > Math.max(1.5 * (pts[0].b - pts[0].a), HOUR);
-    note.textContent = [d.band ? (this.src.role === 'w' && this.card._config.wind_gust ? L.bandGust : L.band) : '', late ? `${L.since} ${this.time(start, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''].filter(Boolean).join(' ');
+    note.textContent = d.R.fc ? (pts.some((p) => p.f !== null) ? L.fcNote : '') : [d.band ? (this.src.role === 'w' && this.card._config.wind_gust ? L.bandGust : L.band) : '', late ? `${L.since} ${this.time(start, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''].filter(Boolean).join(' ');
   }
 
   hover(x) {
@@ -834,6 +896,8 @@ class HistoryPanel {
     } else {
       add('b', `${this.num(p.v)} ${this.unit()}${this.bft(p.v)}`);
       if (d.band && p.lo !== null && p.hi !== null) add('span', `${this.num(p.lo)} – ${this.num(p.hi)} ${this.unit()}`);
+      if (p.f !== null) add('span', `${L.feels} ${this.num(p.f)} ${this.unit()}`);
+      if (p.g !== null) add('span', `${L.gust} ${this.num(p.g)} ${this.unit()}`);
       add('small', when());
     }
     cur.setAttribute('x1', p.x); cur.setAttribute('x2', p.x);
@@ -1029,10 +1093,11 @@ class WeatherCard extends HTMLElement {
     let lat = num(cfg.latitude); let lon = num(cfg.longitude); let ms = Date.now();
     if (demo) { lat = 50; lon = 10; ms = Date.UTC(2026, Math.floor(demo.mo), 1 + (demo.mo % 1) * 30, demo.n ? 22 : 9); }
     const known = lat !== null && lon !== null;
-    const out = { mo: seasonOf(ms, known ? lat : 50), sun: { e: 40, f: 0.5, q: 0.7 }, day: null };
+    const out = { mo: seasonOf(ms, known ? lat : 50), sun: { e: 40, f: 0.5, q: 0.7 }, day: null, next: null, ms };
     if (known) {
       out.sun = sunAt(ms, lat, lon);
       out.day = Array.from({ length: 49 }, (_, i) => sunAt(ms - (48 - i) * HOUR / 2, lat, lon).e);
+      out.next = Array.from({ length: 49 }, (_, i) => sunAt(Math.floor(ms / HOUR) * HOUR + (i * HOUR) / 2, lat, lon).e);
       return out;
     }
     // Ohne Ort: Sonnen-Entität, sonst die Wetter-Entität.
@@ -1061,15 +1126,38 @@ class WeatherCard extends HTMLElement {
       this._histTimer = setInterval(() => { this._loadHistory(); this._update(); }, HISTORY_MS);
       this._loadHistory();
     }
-    const c = this._config;
-    if (c.weather && !c.rain_rate && !c.rain_total && !this._fc && this._hass.connection) {
-      const tok = {};
+    const id = this._fc ? null : this._fcEntity();
+    if (id && this._hass.connection) {
+      const tok = { id };
       this._fc = tok;
       this._hass.connection.subscribeMessage((ev) => { if (this._fc === tok) { this._forecast = ev.forecast || []; this._update(); } },
-        { type: 'weather/subscribe_forecast', forecast_type: 'hourly', entity_id: c.weather })
+        { type: 'weather/subscribe_forecast', forecast_type: 'hourly', entity_id: id })
         .then((un) => { if (this._fc === tok) tok.un = un; else un(); })
-        .catch(() => { this._forecast = null; });   // Dienst ohne stündliche Vorhersage
+        .catch(() => { if (this._fc === tok) { this._forecast = []; this._update(); } });   // Dienst ohne stündliche Vorhersage
     }
+  }
+
+  /** Quelle der Vorhersage: die eingestellte Wetter-Entität, sonst die erste mit Stundenwerten. */
+  _fcEntity() {
+    const S = this._hass.states; const own = this._config.weather;
+    const hourly = (id) => !!S[id] && (Number((S[id].attributes || {}).supported_features) & 2) === 2;
+    if (own && (hourly(own) || !S[own] || (S[own].attributes || {}).supported_features === undefined)) return own;
+    if (this._fcSeen && Date.now() - this._fcSeen < 30e3) return null;   // nicht bei jeder Änderung alles durchsuchen
+    this._fcSeen = Date.now();
+    return Object.keys(S).filter((id) => id.startsWith('weather.') && hourly(id)).sort()[0] || null;
+  }
+
+  /** Stundenwerte der Vorhersage, im Demomodus Beispielwerte */
+  _hours(sky) {
+    if (this._config.demo) {
+      const d = DEMO[this._demoI || 0]; const from = Math.floor(sky.ms / HOUR) * HOUR; const row = (f) => Array.from({ length: 25 }, (_, i) => f(i));
+      const wave = (i) => Math.sin(((new Date(from + i * HOUR).getHours() - 9) / 24) * Math.PI * 2);
+      const T = row((i) => d.t + 3.5 * (wave(i) - wave(0))); const W = row((i) => Math.max(1, d.w * (1 + 0.35 * Math.sin(i * 0.5)))); const hum = row((i) => Math.max(25, Math.min(99, d.h - 8 * (wave(i) - wave(0)))));
+      return { from, t: T, h: hum, w: W, f: T.map((x, i) => feelsLike(x, hum[i], W[i])), g: W.map((x) => (x * d.g) / Math.max(1, d.w)), d: row((i) => (d.d + i * 2) % 360), p: row((i) => d.p + d.pt * 0.25 * i * Math.exp(-i / 14)),
+        r: Array.from({ length: 24 }, (_, i) => (d.r ? d.r * Math.max(0, Math.sin(i * 0.5 + 1.2)) * 0.6 : 0)) };
+    }
+    const st = this._fc && this._hass.states[this._fc.id];
+    return hoursOf(this._forecast, (st && st.attributes) || {}, Date.now());
   }
 
   _stopFeeds() {
@@ -1080,6 +1168,7 @@ class WeatherCard extends HTMLElement {
     this._req = null;
     if (this._fc && this._fc.un) { try { Promise.resolve(this._fc.un()).catch(() => {}); } catch (e) { /* Verbindung schon weg */ } }
     this._fc = null;
+    this._fcSeen = 0;
     this._forecast = null;
   }
 
@@ -1150,7 +1239,7 @@ class WeatherCard extends HTMLElement {
         V.r = hist ? riseOf(total, now - HOUR, now) : null;
         soon = hist ? riseOf(total, now - HOUR / 2, now) * 2 : null;   // Szene: regnet es noch?
       }
-      else if (this._forecast && this._forecast.length) {
+      else if (c.weather && this._fc && this._fc.id === c.weather && !c.rain_rate && this._forecast && this._forecast.length) {
         const f = this._forecast.filter((x) => +new Date(x.datetime) <= now).pop() || this._forecast[0];
         const wst = this._hass.states[c.weather];
         V.r = toMm(num(f.precipitation), wst && wst.attributes.precipitation_unit);
@@ -1212,7 +1301,19 @@ class WeatherCard extends HTMLElement {
     const fahr = !c.demo && ts && /F/.test((tq.w ? ts.attributes.temperature_unit : ts.attributes.unit_of_measurement) || '');
     const wu = (x, n = c.wind_unit === 'm/s' ? 1 : 0) => f(x === null || x === undefined ? null : x / WIND[c.wind_unit], n);
     const noRate = V.r === null || V.r === undefined;
+    const sky = this._sky(c.demo ? V : null);
+    const F = this._F = this._hours(sky);
+    const ext = (a) => { const q = (a || []).filter((x) => x !== null); return q.length ? [Math.min(...q), Math.max(...q)] : [null, null]; };
+    const deg = (x) => (x === null ? '–' : `${f(fahr ? x * 1.8 + 32 : x, 0)}°`);
+    const [t0, t1] = ext(F && F.t); const [f0, f1] = ext(F && F.f); const [, w1] = ext(F && F.w); const [, g1] = ext(F && F.g);
+    const rs = F && F.r.some((x) => x !== null) ? F.r.reduce((a, b) => a + (b || 0), 0) : null;
     const text = {
+      ft: `${deg(t0)} ${L.to} ${deg(t1)}`,
+      ff: `${L.feels} ${deg(f0)} ${L.to} ${deg(f1)}`,
+      fr: f(rs, 1),
+      fw: wu(w1),
+      fwu: `${c.wind_unit}${w1 === null ? '' : ` · ${L.bft} ${toBft(w1)}`}`,
+      fg: g1 === null ? '' : `${L.gust} ${wu(g1)}`,
       t: V.t === null ? '–' : `${f(fahr ? V.t * 1.8 + 32 : V.t, 1)}°`,
       h: V.h === null ? '–' : `${f(V.h, 0)} %`,
       p: `${V.p === null ? '–' : Math.round(V.p)} hPa`,
@@ -1243,7 +1344,6 @@ class WeatherCard extends HTMLElement {
     T.w = V.w || 0;
     T.g = Math.max(T.w, V.g || 0);
     T.d = V.d === null ? 270 : V.d;
-    const sky = this._sky(c.demo ? V : null);
     T.n = nightOf(sky.sun.e);
     this._sc.M.sun = sky.sun;
     this._sc.M.mo = sky.mo;
@@ -1251,8 +1351,12 @@ class WeatherCard extends HTMLElement {
     this._sc.M.h = V.h !== null;
     this._sc.M.d = V.d !== null;
     Object.assign(this._sc.H, V.H, { e: sky.day });
-    const none = !c.demo && !this._ids().length;
-    const msg = none ? L.setup : this._view === 'day' && !V.H.t ? (this._hist === 'loading' ? L.loading : L.noHist) : '';
+    const full = (a) => { if (!a || !a.some((x) => x !== null)) return null; let p = a.find((x) => x !== null); return a.map((x) => { if (x !== null) p = x; return p; }); };
+    Object.assign(this._sc.F, { t: full(F && F.t), f: full(F && F.f), r: F ? F.r.map((x) => x || 0) : null, w: F ? [0, 3, 6, 9, 12, 15, 18, 21, 24].map((i) => F.w[i]) : null, d: F ? [0, 3, 6, 9, 12, 15, 18, 21, 24].map((i) => F.d[i]) : null, e: sky.next });
+    const hm = new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit' });
+    this._sc.M.fx = F ? [0, 6, 12, 18, 24].map((i) => (i ? hm.format(new Date(F.from + i * HOUR)) : L.now)) : [];
+    const none = !c.demo && !this._ids().length && !(this._view === 'forecast' && F);
+    const msg = none ? L.setup : this._view === 'day' && !V.H.t ? (this._hist === 'loading' ? L.loading : L.noHist) : this._view === 'forecast' && !F ? (this._fc && this._forecast === null ? L.fcLoad : L.noFc) : '';
     this._el.msg.textContent = msg;
     this._el.msg.hidden = !msg;
     this._place();
@@ -1272,6 +1376,7 @@ class WeatherCard extends HTMLElement {
       ring: `${val('t', '<span data-v="t"></span>', 'mid')}${press}
         ${val('r', '<b data-v="r"></b><small data-v="ru"></small>', 'tl')}${val('s', `<b data-v="s"></b><small>${L.today}</small>`, 'tr')}
         ${val('h', `<b data-v="h"></b><small>${L.hum}</small>`, 'bl')}${val('w', '<b data-v="w"></b><small data-v="wu"></small><small data-v="bf"></small><small data-v="g"></small>', 'br')}`,
+      forecast: `<div class="top"><div><small class="hd">${L.fcHead}</small>${val('t', '<b data-v="ft"></b><small data-v="ff"></small>', 'dt')}</div><div class="strip">${val('s', `<b data-v="fr"></b><small>${L.fcRain}</small>`)}${val('w', '<b data-v="fw"></b><small data-v="fwu"></small><small data-v="fg"></small>')}</div></div>`,
       window: `${val('t', '<span data-v="t"></span>', 'pane')}${press}${strip('s', L.today)}`,
       day: `<div class="top"><div>${val('t', '<b data-v="t"></b>', 'dt')}${press}</div>${strip('s24', L.in24)}</div>`,
     };
@@ -1288,7 +1393,7 @@ class WeatherCard extends HTMLElement {
     this._w = 0;
     this.shadowRoot.querySelectorAll('.v').forEach((b) => b.addEventListener('click', () => {
       const r = b.dataset.role; const c = this._config;
-      if (this._panel.open(r)) return;
+      if (this._panel.open(r, this._view === 'forecast')) return;
       const id = r === 'r' || r === 's' ? c.rain || c.weather : null;   // nur Regen ja/nein oder Vorhersage: kein Verlauf
       if (id) this._moreInfo(id);
     }));
@@ -1336,7 +1441,7 @@ class WeatherCard extends HTMLElement {
 
   /** Größter Ring, der zwischen die vier Eckwerte und die Ränder passt. */
   _place() {
-    if (this._view === 'day') { const e = this.shadowRoot.querySelector('.day .top'); this._sc.M.top = e.offsetTop + e.offsetHeight + 5; }
+    if (this._view === 'day' || this._view === 'forecast') { const e = this.shadowRoot.querySelector(`.${this._view} .top`); this._sc.M.top = e.offsetTop + e.offsetHeight + 5; }
     if (this._view !== 'ring' || !this._w) return;
     const w = this._w; const h = this._h; const x = w / 2;
     const box = [...this.shadowRoot.querySelectorAll('.ring .tl,.ring .tr,.ring .bl,.ring .br')]
@@ -1389,7 +1494,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;te
 button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:8px}
 .view{position:absolute;inset:0;display:none;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .view button{pointer-events:auto}
-.stage[data-view=ring] .ring,.stage[data-view=window] .window,.stage[data-view=day] .day{display:block}
+.stage[data-view=ring] .ring,.stage[data-view=window] .window,.stage[data-view=day] .day,.stage[data-view=forecast] .forecast{display:block}
+.hd{display:block;font-size:clamp(10px,min(4.3cqh,3.6cqw),14px);opacity:.85;white-space:nowrap}.forecast .strip{justify-content:flex-end;gap:min(28px,5cqw)}.forecast .strip .v{text-align:right}.forecast .top .dt b{font-size:clamp(17px,min(9cqh,6.4cqw),36px)}
 .v b{display:block;font-weight:700;white-space:nowrap}.v small{display:block;font-size:clamp(10px,min(4.3cqh,3.6cqw),14px);white-space:nowrap}
 .ring .v{position:absolute}.ring .v b{font-size:clamp(16px,min(8cqh,6cqw),32px)}
 .ring .mid{left:50%;top:var(--cy,50%);transform:translate(-50%,-56%);font-weight:700;font-size:calc(var(--r,80px)*.5);white-space:nowrap}
@@ -1398,20 +1504,21 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:8p
 .window .pane{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:300;font-size:min(30cqh,21cqw);line-height:1;letter-spacing:-.02em;white-space:nowrap}
 .strip{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex:1}.strip b{font-size:clamp(15px,min(6.4cqh,4.6cqw),24px)}
 .window .strip{position:absolute;left:18px;right:18px;bottom:max(12px,5cqh)}
-.day .top{position:absolute;left:16px;right:16px;top:10px;display:flex;align-items:flex-start;gap:min(20px,3.5cqw)}
-.day .dt b{font-size:clamp(22px,min(11.5cqh,7.6cqw),44px)}
+:is(.day,.forecast) .top{position:absolute;left:16px;right:16px;top:10px;display:flex;align-items:flex-start;gap:min(20px,3.5cqw)}
+:is(.day,.forecast) .dt b{font-size:clamp(22px,min(11.5cqh,7.6cqw),44px)}
 .arr{display:inline-block;margin-right:4px;vertical-align:-.1em;transition:transform .5s}.arr[hidden]{display:none}
 .arr svg{display:block;width:.8em;height:.8em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .pr{white-space:nowrap;font-size:clamp(11px,min(4.8cqh,3.8cqw),19px)}.pr[hidden]{display:none!important}
 .tr3{display:inline-block;margin-left:4px;vertical-align:-.08em}.tr3[hidden]{display:none}.tr3 svg{display:block;width:.85em;height:.85em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ring .pr{left:50%;top:calc(var(--cy,50%) + var(--r,80px)*.28);font-size:clamp(11px,calc(var(--r,80px)*.17),24px);transform:translateX(-50%);background:rgba(10,14,20,.38);padding:1px 8px;border-radius:12px}
 .window .pr{position:absolute;left:50%;top:calc(40% + min(15cqh,10.5cqw));transform:translateX(-50%);font-size:clamp(12px,min(6cqh,4.6cqw),24px)}
-.day .top>div:first-child .v{display:block}.day .pr{margin-top:2px;font-size:clamp(10px,min(4.3cqh,3.6cqw),14px)}
+:is(.day,.forecast) .top>div:first-child .v{display:block}:is(.day,.forecast) .pr{margin-top:2px;font-size:clamp(10px,min(4.3cqh,3.6cqw),14px)}
 .msg{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:rgba(10,14,20,.78);padding:6px 12px;border-radius:8px;font-size:14px;pointer-events:none;white-space:nowrap}
 .msg[hidden]{display:none}
 .dots{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:7px;padding:6px 9px;border-radius:12px;background:rgba(10,14,20,.7);opacity:0;transition:opacity .3s;pointer-events:none}
 .dots.see{opacity:1}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}.dots i.on{background:#fff}
-@container (max-width:400px){.day .top{flex-direction:column;align-items:stretch;gap:3px}.strip{gap:4px}.strip small{font-size:clamp(9px,3.7cqw,14px)}.day .top>div:first-child{display:flex;align-items:baseline;justify-content:space-between}.day .pr{margin:0}}
+@container (max-width:400px){:is(.day,.forecast) .top{flex-direction:column;align-items:stretch;gap:3px}.strip{gap:4px}.strip small{font-size:clamp(9px,3.7cqw,14px)}:is(.day,.forecast) .top>div:first-child{display:flex;align-items:baseline;justify-content:space-between}:is(.day,.forecast) .pr{margin:0}}
+@container (max-width:400px){.forecast .top>div:first-child{flex-wrap:wrap}.forecast .hd{width:100%}.forecast .strip{justify-content:space-between}.forecast .strip .v:first-child{text-align:left}}
 @container (max-width:235px){.strip{display:grid;grid-template-columns:auto auto;gap:2px 8px}.strip .v:nth-child(even){text-align:right}}
 @container (max-height:210px){.ring .v small[data-v=g]{display:none}}
 @media (prefers-reduced-motion:reduce){.arr,.dots{transition:none}}

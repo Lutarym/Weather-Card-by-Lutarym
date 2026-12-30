@@ -1,6 +1,6 @@
 # Weather Card by Lutarym
 
-Version 1.6.0
+Version 1.7.0
 
 **English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -16,8 +16,9 @@ The scene moves with the measured values: rain falls harder, the water rises, tr
 
 ## Features
 
-- Three views in one card. Tapping the scene switches the view, after 60 seconds the main view comes back
+- Four views in one card. Tapping the scene switches the view, after 60 seconds the main view comes back
 - Climate ring (`ring`, main view): round scene, blue ring for humidity, yellow arrow for the wind direction, water level for the rain amount
+- Forecast (`forecast`): the next 24 hours with temperature, feels-like temperature (dashed), rain and wind. Tapping a value shows the forecast hour by hour
 - Through the window (`window`): drops run down the pane, it mists up from about 62 % humidity, frost patterns grow below freezing
 - Day landscape (`day`): the past 24 hours, with a hill for the temperature, bars for the rain per hour, a dotted line for the air pressure and arrows for the wind
 - Air pressure with its tendency over 3 hours: the arrow points up or down from a change of 1 hPa
@@ -83,11 +84,11 @@ weather: weather.home
 
 | Option | Default | Meaning |
 |---|---|---|
-| `view` | `ring` | Main view: `ring`, `window` or `day` |
+| `view` | `ring` | Main view: `ring`, `forecast`, `window` or `day` |
 | `temperature` |  | Outdoor temperature |
 | `humidity` |  | Humidity |
 | `pressure` |  | Air pressure, shown in hPa. The card shows the value of the sensor and does not convert it to sea level |
-| `weather` |  | Weather entity. Stands in for missing sensors for temperature, humidity, air pressure and wind |
+| `weather` |  | Weather entity. Provides the forecast and stands in for missing sensors for temperature, humidity, air pressure and wind |
 | `rain` |  | Rain sensor that only reports yes or no (`binary_sensor`) |
 | `rain_total` |  | Rain amount in mm or l/m² |
 | `rain_total_mode` | `day` | `day`: amount since midnight. `counter`: running counter, the card works out the amount for today |
@@ -108,6 +109,7 @@ weather: weather.home
 - **Today:** `rain_total`. Without it, calculated from `rain_rate` since midnight, marked with “~”. Without both, “–” is shown
 - **Day landscape:** shows the sum of the past 24 hours, not the amount since midnight
 - **Scene:** with `rain_total` only, the rain in the picture follows the last 30 minutes, so it stops sooner than the hourly value
+- **Forecast:** hourly values of the entity in `weather`. If it is empty, the card uses the first weather entity with an hourly forecast. If the service does not supply a feels-like temperature, the card works it out from temperature, humidity and wind (Steadman formula of the Australian weather service)
 - **History:** up to 24 hours from the recorder, longer ranges from the long-term statistics. These exist only for sensors with a `state_class`, and only from the day Home Assistant started recording them. Other sensors and the weather entity show what the recorder still holds (10 days by default)
 - **Netatmo:** choose “Precipitation today” for `rain_total` and leave `rain_rate` empty. The sensor “Precipitation” only reports the latest measuring interval and is not a value per hour. “Precipitation last hour” suits `rain_rate`, but is disabled in Home Assistant by default
 

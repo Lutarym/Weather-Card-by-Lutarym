@@ -1,6 +1,6 @@
 # Weather Card by Lutarym
 
-Version 1.6.0
+Version 1.7.0
 
 [English](README.md) · **Deutsch** · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -16,8 +16,9 @@ Die Szene bewegt sich mit den Messwerten: Regen fällt dichter, das Wasser steig
 
 ## Funktionen
 
-- Drei Ansichten in einer Karte. Antippen der Szene wechselt die Ansicht, nach 60 Sekunden kommt die Hauptansicht zurück
+- Vier Ansichten in einer Karte. Antippen der Szene wechselt die Ansicht, nach 60 Sekunden kommt die Hauptansicht zurück
 - Klimaring (`ring`, Hauptansicht): runde Szene, blauer Ring für die Luftfeuchtigkeit, gelber Pfeil für die Windrichtung, Wasserstand für die Regenmenge
+- Vorhersage (`forecast`): die nächsten 24 Stunden mit Temperatur, gefühlter Temperatur (gestrichelt), Regen und Wind. Antippen eines Werts zeigt die Vorhersage Stunde für Stunde
 - Blick durchs Fenster (`window`): Tropfen laufen über die Scheibe, sie beschlägt ab etwa 62 % Luftfeuchtigkeit, bei Frost wachsen Eisblumen
 - Tageslandschaft (`day`): die letzten 24 Stunden, mit einem Hügel für die Temperatur, Balken für den Regen je Stunde, einer gepunkteten Linie für den Luftdruck und Pfeilen für den Wind
 - Luftdruck mit Tendenz über 3 Stunden: Ab 1 hPa Änderung zeigt der Pfeil nach oben oder unten
@@ -83,11 +84,11 @@ weather: weather.home
 
 | Option | Standard | Bedeutung |
 |---|---|---|
-| `view` | `ring` | Hauptansicht: `ring`, `window` oder `day` |
+| `view` | `ring` | Hauptansicht: `ring`, `forecast`, `window` oder `day` |
 | `temperature` |  | Außentemperatur |
 | `humidity` |  | Luftfeuchtigkeit |
 | `pressure` |  | Luftdruck, Anzeige in hPa. Die Karte zeigt den Wert des Sensors und rechnet ihn nicht auf Meereshöhe um |
-| `weather` |  | Wetter-Entität. Ersetzt fehlende Sensoren für Temperatur, Luftfeuchtigkeit, Luftdruck und Wind |
+| `weather` |  | Wetter-Entität. Liefert die Vorhersage und ersetzt fehlende Sensoren für Temperatur, Luftfeuchtigkeit, Luftdruck und Wind |
 | `rain` |  | Regensensor, der nur ja oder nein meldet (`binary_sensor`) |
 | `rain_total` |  | Regenmenge in mm oder l/m² |
 | `rain_total_mode` | `day` | `day`: Menge seit Mitternacht. `counter`: fortlaufender Zähler, die Karte rechnet die heutige Menge aus |
@@ -108,6 +109,7 @@ weather: weather.home
 - **Heute:** `rain_total`. Fehlt er, aus `rain_rate` seit Mitternacht berechnet, gekennzeichnet mit „ca.“. Fehlen beide, steht dort „–“
 - **Tageslandschaft:** zeigt die Summe der letzten 24 Stunden, nicht die Menge seit Mitternacht
 - **Szene:** Gibt es nur `rain_total`, richtet sich der Regen im Bild nach den letzten 30 Minuten und hört damit früher auf als der Stundenwert
+- **Vorhersage:** Stundenwerte der Entität in `weather`. Ist sie leer, nimmt die Karte die erste Wetter-Entität mit stündlicher Vorhersage. Liefert der Dienst keine gefühlte Temperatur, berechnet die Karte sie aus Temperatur, Luftfeuchtigkeit und Wind (Formel nach Steadman, wie beim australischen Wetterdienst)
 - **Verlauf:** bis 24 Stunden aus dem Recorder, darüber aus der Langzeitstatistik. Diese gibt es nur für Sensoren mit `state_class` und erst ab dem Tag, an dem Home Assistant sie aufzeichnet. Andere Sensoren und die Wetter-Entität zeigen, was der Recorder noch enthält (ab Werk 10 Tage)
 - **Netatmo:** Für `rain_total` „Niederschlagsmenge heute“ wählen und `rain_rate` leer lassen. Der Sensor „Niederschlagsmenge“ meldet nur das letzte Messintervall und ist kein Wert pro Stunde. Der Sensor für die letzte Stunde passt zu `rain_rate`, ist in Home Assistant aber ab Werk deaktiviert
 

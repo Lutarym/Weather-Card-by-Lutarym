@@ -1,6 +1,6 @@
 # Weather Card by Lutarym
 
-Version 1.6.0
+Version 1.7.0
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
 
@@ -16,8 +16,9 @@ La scène suit les valeurs mesurées : la pluie s’intensifie, l’eau monte, l
 
 ## Fonctions
 
-- Trois vues dans une seule carte. Toucher la scène change de vue, la vue principale revient après 60 secondes
+- Quatre vues dans une seule carte. Toucher la scène change de vue, la vue principale revient après 60 secondes
 - Anneau climatique (`ring`, vue principale) : scène ronde, anneau bleu pour l’humidité, flèche jaune pour la direction du vent, niveau d’eau pour la quantité de pluie
+- Prévisions (`forecast`) : les prochaines 24 heures avec température, température ressentie (en pointillés), pluie et vent. Toucher une valeur montre les prévisions heure par heure
 - À travers la vitre (`window`) : les gouttes coulent sur la vitre, elle s’embue à partir d’environ 62 % d’humidité, du givre apparaît en cas de gel
 - Paysage du jour (`day`) : les dernières 24 heures, avec une colline pour la température, des barres pour la pluie par heure, une ligne pointillée pour la pression et des flèches pour le vent
 - Pression atmosphérique avec tendance sur 3 heures : la flèche monte ou descend à partir d’une variation de 1 hPa
@@ -83,11 +84,11 @@ weather: weather.home
 
 | Option | Défaut | Signification |
 |---|---|---|
-| `view` | `ring` | Vue principale : `ring`, `window` ou `day` |
+| `view` | `ring` | Vue principale : `ring`, `forecast`, `window` ou `day` |
 | `temperature` |  | Température extérieure |
 | `humidity` |  | Humidité |
 | `pressure` |  | Pression atmosphérique, affichée en hPa. La carte montre la valeur du capteur sans la convertir au niveau de la mer |
-| `weather` |  | Entité météo. Remplace les capteurs manquants pour la température, l’humidité, la pression et le vent |
+| `weather` |  | Entité météo. Fournit les prévisions et remplace les capteurs manquants pour la température, l’humidité, la pression et le vent |
 | `rain` |  | Détecteur de pluie qui indique seulement oui ou non (`binary_sensor`) |
 | `rain_total` |  | Quantité de pluie en mm ou l/m² |
 | `rain_total_mode` | `day` | `day` : quantité depuis minuit. `counter` : compteur continu, la carte calcule la quantité du jour |
@@ -108,6 +109,7 @@ weather: weather.home
 - **Aujourd’hui :** `rain_total`. À défaut, calcul à partir de `rain_rate` depuis minuit, signalé par « env. ». Sans les deux, « – » s’affiche
 - **Paysage du jour :** affiche la somme des dernières 24 heures, pas la quantité depuis minuit
 - **Scène :** avec `rain_total` seul, la pluie à l’image suit les 30 dernières minutes et s’arrête donc avant la valeur horaire
+- **Prévisions :** valeurs horaires de l’entité dans `weather`. Si elle est vide, la carte prend la première entité météo avec des prévisions horaires. Si le service ne fournit pas de température ressentie, la carte la calcule à partir de la température, de l’humidité et du vent (formule de Steadman, utilisée par le service météo australien)
 - **Historique :** jusqu’à 24 heures depuis le recorder, au-delà depuis les statistiques à long terme. Elles n’existent que pour les capteurs avec `state_class`, à partir du jour où Home Assistant les enregistre. Les autres capteurs et l’entité météo montrent ce que le recorder conserve encore (10 jours par défaut)
 - **Netatmo :** choisir la quantité du jour (« Precipitation today ») pour `rain_total` et laisser `rain_rate` vide. Le capteur « Precipitation » n’indique que le dernier intervalle de mesure, pas une valeur par heure. Celui de la dernière heure (« Precipitation last hour ») convient à `rain_rate`, mais il est désactivé par défaut dans Home Assistant
 
