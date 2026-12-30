@@ -1,10 +1,12 @@
 # Weather Card by Lutarym
 
-Version 1.8.0
+Version 2.0.0
 
 **English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [日本語](README.ja.md)
 
 ![Screenshot of the card](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-en.png)
+
+![New views in different weather](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/views-en.png)
 
 ![History of the outdoor temperature over one year](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-en.png)
 
@@ -16,11 +18,22 @@ The scene moves with the measured values: rain falls harder, the water rises, tr
 
 ## Features
 
-- Four views in one card. Tapping the scene switches the view, after 60 seconds the main view comes back
+- Fifteen views in one card. Tapping or swiping switches the view, after 60 seconds the main view comes back. You choose which views take part
 - Climate ring (`ring`, main view): round scene, blue ring for humidity, yellow arrow for the wind direction, water level for the rain amount
 - Forecast (`forecast`): the next 24 hours with temperature, feels-like temperature (dashed), rain and wind. Tapping a value shows the forecast hour by hour
 - Through the window (`window`): drops run down the pane, it mists up from about 62 % humidity, frost patterns grow below freezing
 - Day landscape (`day`): the past 24 hours, with a hill for the temperature, bars for the rain per hour, a dotted line for the air pressure and arrows for the wind
+- Real sky (`sky`): clouds, light, rain and snow are computed live
+- Colour flow (`flow`): the temperature sets the colours, the wind the speed, rain looks like ribbed glass
+- Wind stream (`stream`): glowing trails show direction and strength of the wind, their colour is the temperature
+- Tiles (`tiles`): one animated tile per value, light by day and dark at night
+- Big number (`digit`): rain bounces off the temperature, snow settles on it, the rain amount fills it with water
+- Miniature island (`isle`): a small rotating 3D world. The lake rises with the rain amount
+- Weather map (`map`): fine lines like a printed weather map, closer together at low pressure. H and L follow the pressure (limit 1013 hPa). The lines are decoration, not measured isobars
+- Sun path (`sunpath`): the sun moves with the time of day, with temperature and rain for the next 12 hours below. Without a forecast it shows the last 12 hours
+- Moody cloud (`cloud`): laughs, cries, shivers or wears sunglasses, depending on the weather
+- Pixel game (`pixel`): a hare runs as fast as the wind blows and sleeps at night
+- Droplet gang (`gang`): the more rain in a day, the more droplets crowd the card. In frost they turn into snowballs
 - Air pressure with its tendency over 3 hours: the arrow points up or down from a change of 1 hPa
 - Rain amount in l/m² and precipitation in mm/h (1 mm of rain is 1 litre per square metre)
 - Wind as speed, direction, gusts and Beaufort force
@@ -84,7 +97,8 @@ weather: weather.home
 
 | Option | Default | Meaning |
 |---|---|---|
-| `view` | `ring` | Main view: `ring`, `forecast`, `window` or `day` |
+| `view` | `ring` | Main view: `ring`, `forecast`, `window`, `day`, `sky`, `flow`, `stream`, `tiles`, `digit`, `isle`, `map`, `sunpath`, `cloud`, `pixel`, `gang` |
+| `views` |  | List of the views that tapping shows, for example `[sky, tiles]`. The main view is always included. Empty = all |
 | `temperature` |  | Outdoor temperature |
 | `humidity` |  | Humidity |
 | `pressure` |  | Air pressure, shown in hPa. The card shows the value of the sensor and does not convert it to sea level |

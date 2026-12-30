@@ -1,10 +1,12 @@
 # Weather Card by Lutarym
 
-Version 1.8.0
+Version 2.0.0
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **日本語**
 
 ![カードのスクリーンショット](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-ja.png)
+
+![さまざまな天気での新しい表示](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/views-ja.png)
 
 ![1年間の外気温の履歴](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-ja.png)
 
@@ -16,11 +18,22 @@ Version 1.8.0
 
 ## 機能
 
-- 1枚のカードに4つの表示。タップで切り替わり、60秒後にメイン表示へ戻ります
+- 1枚のカードに15の表示。タップまたはスワイプで切り替わり、60秒後にメイン表示へ戻ります。切り替える表示は選べます
 - 気候リング(`ring`、メイン表示):丸い風景、湿度を示す青いリング、風向を示す黄色い矢印、雨量を示す水位
 - 予報(`forecast`):今後24時間の気温、体感温度(破線)、雨、風。値をタップすると1時間ごとの予報を表示します
 - 窓ごしの眺め(`window`):雨粒が窓を流れ、湿度約62 %から曇り、氷点下では霜の模様が現れます
 - 一日の風景(`day`):過去24時間。気温は丘、1時間ごとの雨は棒、気圧は点線、風は矢印で表示します
+- リアルな空(`sky`):雲、光、雨、雪をリアルタイムで計算します
+- 色の流れ(`flow`):気温で色、風で速さが変わり、雨は型板ガラスのように見えます
+- 風の流れ(`stream`):光の線が風の向きと強さを示し、色は気温を表します
+- タイル(`tiles`):値ごとのアニメーションタイル。昼は明るく、夜は暗くなります
+- 大きな数字(`digit`):雨は気温の数字ではね返り、雪は積もり、雨量に応じて水がたまります
+- ミニチュアの島(`isle`):回転する小さな3Dの世界。湖の水位は雨量で上がります
+- 天気図(`map`):印刷された天気図のような細い線。低気圧では間隔が狭くなります。高と低は気圧(1013 hPa が境界)に従います。線は装飾で、実測の等圧線ではありません
+- 太陽の軌道(`sunpath`):太陽が時刻とともに動き、下に今後12時間の気温と雨を表示します。予報がない場合は過去12時間です
+- 気まぐれ雲(`cloud`):天気に合わせて笑い、泣き、震え、サングラスをかけます
+- ピクセルゲーム(`pixel`):うさぎが風の速さに合わせて走り、夜は眠ります
+- しずくの仲間(`gang`):その日の雨が多いほど、しずくが増えます。氷点下では雪玉になります
 - 気圧と3時間の変化傾向。1 hPa 以上変化すると矢印が上または下を向きます
 - 雨量は L/m²、降水量は mm/h(雨1 mm は1平方メートルあたり1リットル)
 - 風は風速、風向、突風、ビューフォート風力階級で表示します
@@ -84,7 +97,8 @@ weather: weather.home
 
 | オプション | 既定値 | 説明 |
 |---|---|---|
-| `view` | `ring` | メイン表示:`ring`、`forecast`、`window`、`day` |
+| `view` | `ring` | メイン表示:`ring`, `forecast`, `window`, `day`, `sky`, `flow`, `stream`, `tiles`, `digit`, `isle`, `map`, `sunpath`, `cloud`, `pixel`, `gang` |
+| `views` |  | タップで切り替える表示のリスト(例:`[sky, tiles]`)。メイン表示は常に含まれます。空欄 = すべて |
 | `temperature` |  | 外気温 |
 | `humidity` |  | 湿度 |
 | `pressure` |  | 気圧(hPa で表示)。センサーの値をそのまま表示し、海面気圧への換算は行いません |

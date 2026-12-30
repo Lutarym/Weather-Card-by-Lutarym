@@ -4,6 +4,19 @@
 
 ## English
 
+### v2.0.0
+
+- New: eight modern views: real sky, colour flow, wind stream, tiles, big number, miniature island, weather map and sun path
+- New: funny view droplet gang
+- Removed: rubber duck, cactus, sheep, weather frog, ice cream and clothesline. Cards that used one of them as main view now show the climate ring
+- New: feels-like temperature in the new views
+
+### v1.9.0
+
+- New: eight funny views: moody cloud, rubber duck, cactus, sheep, weather frog, ice cream, pixel game and clothesline
+- New: option `views` selects the views that tapping shows
+- New: swiping switches the view forwards and back
+
 ### v1.8.0
 
 - Changed: the editor has its own section for the forecast
@@ -55,6 +68,19 @@
 - First version with climate ring, through the window and day landscape
 
 ## Deutsch
+
+### v2.0.0
+
+- Neu: acht moderne Ansichten: Echter Himmel, Farbfluss, Windströmung, Kacheln, Große Ziffer, Miniaturinsel, Wetterkarte und Sonnenbahn
+- Neu: lustige Ansicht Tropfenbande
+- Entfernt: Badeente, Kaktus, Schafe, Wetterfrosch, Eis am Strand und Wäscheleine. Karten mit einer davon als Hauptansicht zeigen jetzt den Klimaring
+- Neu: gefühlte Temperatur in den neuen Ansichten
+
+### v1.9.0
+
+- Neu: acht lustige Ansichten: Launische Wolke, Badeente, Kaktus, Schafe, Wetterfrosch, Eis am Strand, Pixelspiel und Wäscheleine
+- Neu: Option `views` wählt die Ansichten beim Antippen aus
+- Neu: Wischen wechselt die Ansicht vor und zurück
 
 ### v1.8.0
 
@@ -109,6 +135,19 @@
 
 ## Français
 
+### v2.0.0
+
+- Nouveau : huit vues modernes : ciel réel, flux de couleurs, courants de vent, tuiles, grand chiffre, île miniature, carte météo et course du soleil
+- Nouveau : vue amusante bande de gouttes
+- Supprimé : canard de bain, cactus, moutons, grenouille météo, glace à la plage et corde à linge. Les cartes qui utilisaient l’une d’elles comme vue principale affichent désormais l’anneau climatique
+- Nouveau : température ressentie dans les nouvelles vues
+
+### v1.9.0
+
+- Nouveau : huit vues amusantes : nuage lunatique, canard de bain, cactus, moutons, grenouille météo, glace à la plage, jeu en pixels et corde à linge
+- Nouveau : l’option `views` choisit les vues affichées au toucher
+- Nouveau : balayer change de vue dans les deux sens
+
 ### v1.8.0
 
 - Modifié : l’éditeur a une section dédiée aux prévisions
@@ -160,6 +199,19 @@
 - Première version avec anneau climatique, vue à travers la vitre et paysage du jour
 
 ## 日本語
+
+### v2.0.0
+
+- 新機能:8つのモダンな表示(リアルな空、色の流れ、風の流れ、タイル、大きな数字、ミニチュアの島、天気図、太陽の軌道)
+- 新機能:楽しい表示「しずくの仲間」
+- 削除:アヒル、サボテン、ひつじ、天気カエル、アイスクリーム、洗濯ひも。これらをメイン表示にしていたカードは気候リングを表示します
+- 新機能:新しい表示に体感温度を追加
+
+### v1.9.0
+
+- 新機能:8つの楽しい表示(気まぐれ雲、アヒルのおもちゃ、サボテン、ひつじ、天気カエル、アイスクリーム、ピクセルゲーム、洗濯ひも)
+- 新機能:オプション `views` でタップ時の表示を選べます
+- 新機能:スワイプで前後の表示に切り替え
 
 ### v1.8.0
 

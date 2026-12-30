@@ -1,10 +1,12 @@
 # Weather Card by Lutarym
 
-Version 1.8.0
+Version 2.0.0
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
 
 ![Capture d’écran de la carte](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-fr.png)
+
+![Nouvelles vues par différents temps](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/views-fr.png)
 
 ![Historique de la température extérieure sur un an](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-fr.png)
 
@@ -16,11 +18,22 @@ La scène suit les valeurs mesurées : la pluie s’intensifie, l’eau monte, l
 
 ## Fonctions
 
-- Quatre vues dans une seule carte. Toucher la scène change de vue, la vue principale revient après 60 secondes
+- Quinze vues dans une seule carte. Toucher ou balayer change de vue, la vue principale revient après 60 secondes. Les vues à afficher sont au choix
 - Anneau climatique (`ring`, vue principale) : scène ronde, anneau bleu pour l’humidité, flèche jaune pour la direction du vent, niveau d’eau pour la quantité de pluie
 - Prévisions (`forecast`) : les prochaines 24 heures avec température, température ressentie (en pointillés), pluie et vent. Toucher une valeur montre les prévisions heure par heure
 - À travers la vitre (`window`) : les gouttes coulent sur la vitre, elle s’embue à partir d’environ 62 % d’humidité, du givre apparaît en cas de gel
 - Paysage du jour (`day`) : les dernières 24 heures, avec une colline pour la température, des barres pour la pluie par heure, une ligne pointillée pour la pression et des flèches pour le vent
+- Ciel réel (`sky`) : nuages, lumière, pluie et neige sont calculés en continu
+- Flux de couleurs (`flow`) : la température choisit les couleurs, le vent la vitesse, la pluie ressemble à du verre cannelé
+- Courants de vent (`stream`) : des traînées lumineuses montrent la direction et la force du vent, leur couleur est la température
+- Tuiles (`tiles`) : une tuile animée par valeur, claire le jour et sombre la nuit
+- Grand chiffre (`digit`) : la pluie rebondit sur la température, la neige s’y dépose, la quantité de pluie la remplit d’eau
+- Île miniature (`isle`) : un petit monde en 3D qui tourne. Le lac monte avec la quantité de pluie
+- Carte météo (`map`) : des lignes fines comme sur une carte imprimée, plus serrées en basse pression. A et D suivent la pression (limite 1013 hPa). Les lignes sont décoratives, ce ne sont pas des isobares mesurées
+- Course du soleil (`sunpath`) : le soleil avance avec l’heure, avec dessous la température et la pluie des 12 prochaines heures. Sans prévisions, ce sont les 12 dernières heures
+- Nuage lunatique (`cloud`) : il rit, pleure, grelotte ou porte des lunettes de soleil selon la météo
+- Jeu en pixels (`pixel`) : un lièvre court aussi vite que le vent souffle et dort la nuit
+- Bande de gouttes (`gang`) : plus il pleut dans la journée, plus les gouttes se bousculent. En cas de gel, elles deviennent des boules de neige
 - Pression atmosphérique avec tendance sur 3 heures : la flèche monte ou descend à partir d’une variation de 1 hPa
 - Quantité de pluie en l/m² et précipitations en mm/h (1 mm de pluie correspond à 1 litre par mètre carré)
 - Vent en vitesse, direction, rafales et force Beaufort
@@ -84,7 +97,8 @@ weather: weather.home
 
 | Option | Défaut | Signification |
 |---|---|---|
-| `view` | `ring` | Vue principale : `ring`, `forecast`, `window` ou `day` |
+| `view` | `ring` | Vue principale : `ring`, `forecast`, `window`, `day`, `sky`, `flow`, `stream`, `tiles`, `digit`, `isle`, `map`, `sunpath`, `cloud`, `pixel`, `gang` |
+| `views` |  | Liste des vues affichées au toucher, par exemple `[sky, tiles]`. La vue principale est toujours incluse. Vide = toutes |
 | `temperature` |  | Température extérieure |
 | `humidity` |  | Humidité |
 | `pressure` |  | Pression atmosphérique, affichée en hPa. La carte montre la valeur du capteur sans la convertir au niveau de la mer |

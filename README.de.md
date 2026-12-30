@@ -1,10 +1,12 @@
 # Weather Card by Lutarym
 
-Version 1.8.0
+Version 2.0.0
 
 [English](README.md) · **Deutsch** · [Français](README.fr.md) · [日本語](README.ja.md)
 
 ![Bildschirmfoto der Karte](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/screenshot-de.png)
+
+![Neue Ansichten bei verschiedenem Wetter](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/views-de.png)
 
 ![Verlauf der Außentemperatur über ein Jahr](https://raw.githubusercontent.com/Lutarym/Weather-Card-by-Lutarym/main/docs/history-de.png)
 
@@ -16,11 +18,22 @@ Die Szene bewegt sich mit den Messwerten: Regen fällt dichter, das Wasser steig
 
 ## Funktionen
 
-- Vier Ansichten in einer Karte. Antippen der Szene wechselt die Ansicht, nach 60 Sekunden kommt die Hauptansicht zurück
+- Fünfzehn Ansichten in einer Karte. Antippen oder Wischen wechselt die Ansicht, nach 60 Sekunden kommt die Hauptansicht zurück. Welche Ansichten dabei sind, ist wählbar
 - Klimaring (`ring`, Hauptansicht): runde Szene, blauer Ring für die Luftfeuchtigkeit, gelber Pfeil für die Windrichtung, Wasserstand für die Regenmenge
 - Vorhersage (`forecast`): die nächsten 24 Stunden mit Temperatur, gefühlter Temperatur (gestrichelt), Regen und Wind. Antippen eines Werts zeigt die Vorhersage Stunde für Stunde
 - Blick durchs Fenster (`window`): Tropfen laufen über die Scheibe, sie beschlägt ab etwa 62 % Luftfeuchtigkeit, bei Frost wachsen Eisblumen
 - Tageslandschaft (`day`): die letzten 24 Stunden, mit einem Hügel für die Temperatur, Balken für den Regen je Stunde, einer gepunkteten Linie für den Luftdruck und Pfeilen für den Wind
+- Echter Himmel (`sky`): Wolken, Licht, Regen und Schnee werden laufend berechnet
+- Farbfluss (`flow`): Die Temperatur bestimmt die Farben, der Wind das Tempo, Regen wirkt wie geriffeltes Glas
+- Windströmung (`stream`): Leuchtende Spuren zeigen Richtung und Stärke des Windes, ihre Farbe ist die Temperatur
+- Kacheln (`tiles`): eine animierte Kachel je Messwert, tagsüber hell, nachts dunkel
+- Große Ziffer (`digit`): Regen prallt an der Temperatur ab, Schnee bleibt darauf liegen, die Regenmenge füllt sie mit Wasser
+- Miniaturinsel (`isle`): eine kleine 3D-Welt, die sich dreht. Der See steigt mit der Regenmenge
+- Wetterkarte (`map`): feine Linien wie auf einer gedruckten Wetterkarte, bei tiefem Druck dichter. H und T richten sich nach dem Luftdruck (Grenze 1013 hPa). Die Linien sind Schmuck, keine gemessenen Isobaren
+- Sonnenbahn (`sunpath`): Die Sonne wandert mit der Tageszeit, darunter stehen Temperatur und Regen der nächsten 12 Stunden. Ohne Vorhersage sind es die letzten 12 Stunden
+- Launische Wolke (`cloud`): lacht, weint, bibbert oder trägt Sonnenbrille, je nach Wetter
+- Pixelspiel (`pixel`): Ein Hase läuft so schnell, wie der Wind weht, und schläft nachts
+- Tropfenbande (`gang`): Je mehr Regen am Tag, desto mehr Tropfen drängeln sich in der Karte. Bei Frost werden sie zu Schneebällen
 - Luftdruck mit Tendenz über 3 Stunden: Ab 1 hPa Änderung zeigt der Pfeil nach oben oder unten
 - Regenmenge in l/m² und Niederschlag in mm/h (1 mm Regen ist 1 Liter pro Quadratmeter)
 - Wind als Geschwindigkeit, Richtung, Böen und Windstärke nach Beaufort
@@ -84,7 +97,8 @@ weather: weather.home
 
 | Option | Standard | Bedeutung |
 |---|---|---|
-| `view` | `ring` | Hauptansicht: `ring`, `forecast`, `window` oder `day` |
+| `view` | `ring` | Hauptansicht: `ring`, `forecast`, `window`, `day`, `sky`, `flow`, `stream`, `tiles`, `digit`, `isle`, `map`, `sunpath`, `cloud`, `pixel`, `gang` |
+| `views` |  | Liste der Ansichten, die beim Antippen erscheinen, zum Beispiel `[sky, tiles]`. Die Hauptansicht ist immer dabei. Leer = alle |
 | `temperature` |  | Außentemperatur |
 | `humidity` |  | Luftfeuchtigkeit |
 | `pressure` |  | Luftdruck, Anzeige in hPa. Die Karte zeigt den Wert des Sensors und rechnet ihn nicht auf Meereshöhe um |
